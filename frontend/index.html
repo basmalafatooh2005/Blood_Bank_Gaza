@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Bank | Login</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/translations.js" defer></script>
+</head>
+
+<body class="login-page">
+
+    <main class="login-container">
+
+        <!-- Brand Section -->
+        <section class="brand-section">
+
+            <div class="brand-logo">
+                <svg viewBox="0 0 24 24" width="65" height="65"
+                     fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C9 7 4 12 4 16a8 8 0 0016 0c0-4-5-9-8-14z"/>
+                </svg>
+            </div>
+
+            <h1 data-i18n="brand">بنك الدم</h1>
+
+            <p class="brand-slogan" data-i18n="slogan">
+                كل وحدة دم تصنع فرقًا
+            </p>
+
+            <div class="brand-features">
+
+                <p data-i18n="secureAccess">
+                    وصول آمن للمؤسسات الصحية
+                </p>
+
+                <p data-i18n="stockTracking">
+                    متابعة مخزون الدم
+                </p>
+
+                <p data-i18n="fastRequests">
+                    تنسيق الطلبات بسرعة
+                </p>
+
+            </div>
+
+            <p class="brand-location" data-i18n="location">
+                غزة - فلسطين
+            </p>
+
+        </section>
+
+        <!-- Login Section -->
+        <section class="login-section">
+
+            <button class="language-btn"
+                    type="button"
+                    onclick="toggleLanguage()"
+                    data-i18n="switchLanguage">
+                English
+            </button>
+
+            <div class="login-content">
+
+                <h2 data-i18n="welcome">
+                    مرحبًا بعودتك
+                </h2>
+
+                <p class="login-subtitle"
+                   data-i18n="loginSubtitle">
+                    سجل الدخول إلى حساب مؤسستك الصحية
+                </p>
+
+                <form id="loginForm">
+
+                    <div class="form-group">
+
+                        <label for="email" data-i18n="email">
+                            البريد الإلكتروني
+                        </label>
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               dir="ltr"
+                               autocomplete="username"
+                               placeholder="name@hospital.example"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password"
+                               data-i18n="password">
+                            كلمة المرور
+                        </label>
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               autocomplete="current-password"
+                               required>
+
+                    </div>
+
+                    <button type="submit"
+                            class="login-btn"
+                            data-i18n="login">
+                        تسجيل الدخول
+                    </button>
+
+                </form>
+
+                <p class="authorized-text"
+                   data-i18n="authorizedOnly">
+                    للموظفين المصرح لهم فقط
+                </p>
+
+                <p class="demo-notice"
+                   data-i18n="demoNotice">
+                    نسخة تجريبية - لم يتم الربط بالخادم بعد
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.getElementById("loginForm")
+            .addEventListener("submit", function(event) {
+                event.preventDefault();
+                alert(translations[currentLanguage].demoNotice);
+            });
+    </script>
+
+</body>
+</html>

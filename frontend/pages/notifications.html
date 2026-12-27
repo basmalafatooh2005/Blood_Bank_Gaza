@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Bank | Notifications</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/my-requests.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+
+    <script src="../js/notifications.js" defer></script>
+</head>
+
+<body class="dashboard-page my-requests-page notifications-page">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <button class="close-sidebar-btn" id="closeSidebarBtn"
+                type="button" aria-label="Close menu">
+            &times;
+        </button>
+
+        <div class="sidebar-brand">
+            <h2>
+                <span class="notification-drop"></span>
+                <span data-n="brand">بنك الدم</span>
+            </h2>
+        </div>
+
+        <p class="sidebar-subtitle" data-n="portal">
+            بوابة المستشفى
+        </p>
+
+        <nav class="sidebar-nav">
+
+            <a href="hospital-dashboard.html"
+               class="nav-link" data-n="dashboard">
+                لوحة التحكم
+            </a>
+
+            <a href="blood-search.html"
+               class="nav-link" data-n="bloodSearch">
+                البحث عن الدم
+            </a>
+
+            <a href="new-request.html"
+               class="nav-link" data-n="newRequest">
+                طلب جديد
+            </a>
+
+            <a href="my-requests.html"
+               class="nav-link" data-n="myRequests">
+                طلباتي
+            </a>
+
+            <a href="notifications.html"
+               class="nav-link active"
+               aria-current="page"
+               data-n="notifications">
+                الإشعارات
+            </a>
+
+        </nav>
+
+        <a href="../index.html" class="mr-back"
+           data-n="backToLogin">
+            العودة لتسجيل الدخول
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <main class="mr-main">
+
+        <header class="mr-header">
+
+            <div class="mr-header-user">
+
+                <button type="button" class="menu-btn"
+                        id="menuBtn" aria-label="Open menu">
+                    ☰
+                </button>
+
+                <div>
+                    <strong data-n="hospital">
+                        مستشفى تجريبي
+                    </strong>
+
+                    <p data-n="hospitalStaff">
+                        موظف المستشفى
+                    </p>
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="mr-language"
+                    id="languageBtn">
+                English
+            </button>
+
+        </header>
+
+        <!-- Page Heading -->
+
+        <section class="mr-heading">
+
+            <div>
+
+                <h1 data-n="notifications">الإشعارات</h1>
+
+                <p data-n="subtitle">
+                    تابع آخر التحديثات المتعلقة بطلبات الدم
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="mr-primary"
+                    id="markAllBtn"
+                    data-n="markAll">
+                تحديد الكل كمقروء
+            </button>
+
+        </section>
+
+        <div class="mr-demo" data-n="demo">
+            نسخة تجريبية - لم يتم الربط بالخادم بعد
+        </div>
+
+        <!-- Statistics -->
+
+        <section class="notification-stats">
+
+            <article class="mr-stat">
+
+                <p data-n="total">إجمالي الإشعارات</p>
+
+                <h2 id="totalNotifications">0</h2>
+
+            </article>
+
+            <article class="mr-stat pending-stat">
+
+                <p data-n="unread">غير مقروءة</p>
+
+                <h2 id="unreadNotifications">0</h2>
+
+            </article>
+
+            <article class="mr-stat completed-stat">
+
+                <p data-n="read">مقروءة</p>
+
+                <h2 id="readNotifications">0</h2>
+
+            </article>
+
+        </section>
+
+        <!-- Notifications Panel -->
+
+        <section class="mr-panel">
+
+            <div class="notification-panel-header">
+
+                <h2 data-n="notificationList">
+                    قائمة الإشعارات
+                </h2>
+
+                <select id="notificationFilter"
+                        aria-label="Filter notifications">
+
+                    <option value="all" data-n="all">
+                        جميع الإشعارات
+                    </option>
+
+                    <option value="unread" data-n="unread">
+                        غير مقروءة
+                    </option>
+
+                    <option value="read" data-n="read">
+                        مقروءة
+                    </option>
+
+                </select>
+
+            </div>
+
+            <p id="notificationNotice"
+               class="mr-notice"
+               role="status"
+               hidden>
+            </p>
+
+            <div id="notificationList"
+                 class="notification-list">
+            </div>
+
+            <div id="emptyNotifications"
+                 class="notification-empty"
+                 hidden>
+
+                <div class="empty-bell">♧</div>
+
+                <h3 data-n="noNotifications">
+                    لا توجد إشعارات
+                </h3>
+
+                <p data-n="emptyMessage">
+                    لا توجد إشعارات مطابقة للتصفية الحالية
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

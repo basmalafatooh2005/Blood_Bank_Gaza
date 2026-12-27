@@ -1,0 +1,252 @@
+
+/* =====================================
+   Blood Bank - Bank Dashboard
+   ===================================== */
+
+.bank-page .mr-main {
+    margin-inline-start: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+.bank-drop {
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+    background: white;
+    border-radius: 0 55% 55% 55%;
+    transform: rotate(45deg);
+    margin-inline-end: 10px;
+}
+
+/* Statistics */
+
+.bank-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.bank-stats .mr-stat {
+    min-height: 125px;
+}
+
+.bank-page .mr-primary {
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: bold;
+}
+
+.bank-panel {
+    margin-bottom: 25px;
+}
+
+.bank-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.bank-panel-header h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+/* Blood Availability */
+
+.bank-blood-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.bank-blood-card {
+    background: #fff7f7;
+    border: 1px solid #ead5d5;
+    border-radius: 12px;
+    padding: 20px 8px;
+    text-align: center;
+}
+
+.bank-blood-card h3 {
+    color: #8b0000;
+    font-size: 24px;
+    margin: 0 0 14px;
+}
+
+.bank-blood-card strong {
+    display: block;
+    color: #172638;
+    font-size: 23px;
+}
+
+.bank-blood-card p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 8px 0;
+}
+
+.bank-blood-card small {
+    font-size: 11px;
+    color: #166534;
+}
+
+.bank-blood-card.low {
+    border-color: #f0b4b4;
+    background: #fff1f1;
+}
+
+.bank-blood-card.low small {
+    color: #b91c1c;
+}
+
+/* Stock Alerts */
+
+.bank-alerts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bank-alert {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff8ed;
+    border: 1px solid #f3d6a4;
+    border-inline-start: 4px solid #d97706;
+    border-radius: 9px;
+    padding: 15px;
+    color: #92400e;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.bank-alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background: #ffedd5;
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+/* Requests Table */
+
+.bank-table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.bank-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: 13px;
+}
+
+.bank-table th {
+    background: #f3f5f8;
+    color: #64748b;
+    padding: 16px 12px;
+    text-align: start;
+}
+
+.bank-table td {
+    padding: 18px 12px;
+    border-bottom: 1px solid #edf0f3;
+    color: #172638;
+}
+
+.bank-pill {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.bank-pill.pending,
+.bank-pill.urgent {
+    background: #fff3cd;
+    color: #92400e;
+}
+
+.bank-pill.critical,
+.bank-pill.rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.bank-pill.accepted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.bank-pill.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.bank-empty {
+    padding: 22px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+
+    .bank-blood-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .bank-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .bank-stats .mr-stat {
+        min-height: 105px;
+    }
+
+    .bank-blood-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bank-panel-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bank-panel-header .mr-primary {
+        width: 100%;
+    }
+
+    .bank-blood-card {
+        padding: 15px 8px;
+    }
+
+    .bank-alert {
+        padding: 12px;
+        font-size: 13px;
+    }
+}

@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Bank | My Requests</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/my-requests.css">
+
+    <script src="../js/inventory-data.js" defer></script>
+    <script src="../js/my-requests.js" defer></script>
+</head>
+
+<body class="dashboard-page my-requests-page">
+
+    <aside class="sidebar" id="sidebar">
+
+        <button class="close-sidebar-btn" id="closeSidebarBtn"
+                type="button" aria-label="Close menu">&times;</button>
+
+        <div class="sidebar-brand">
+            <h2>🩸 <span data-mr="brand">بنك الدم</span></h2>
+        </div>
+
+        <p class="sidebar-subtitle" data-mr="portal">
+            بوابة المستشفى
+        </p>
+
+        <nav class="sidebar-nav">
+
+            <a href="hospital-dashboard.html"
+               class="nav-link" data-mr="dashboard">
+                لوحة التحكم
+            </a>
+
+            <a href="blood-search.html"
+               class="nav-link" data-mr="bloodSearch">
+                البحث عن الدم
+            </a>
+
+            <a href="new-request.html"
+               class="nav-link" data-mr="newRequest">
+                طلب جديد
+            </a>
+
+            <a href="my-requests.html"
+               class="nav-link active"
+               aria-current="page" data-mr="myRequests">
+                طلباتي
+            </a>
+
+            <button class="nav-link" type="button"
+                    id="notificationsBtn" data-mr="notifications">
+                الإشعارات
+            </button>
+
+        </nav>
+
+        <a href="../index.html" class="mr-back"
+           data-mr="backToLogin">
+            العودة لتسجيل الدخول
+        </a>
+
+    </aside>
+
+    <main class="mr-main">
+
+        <header class="mr-header">
+
+            <div class="mr-header-user">
+
+                <button type="button" class="menu-btn"
+                        id="menuBtn" aria-label="Open menu">
+                    ☰
+                </button>
+
+                <div>
+                    <strong data-mr="hospital">مستشفى تجريبي</strong>
+                    <p data-mr="hospitalStaff">موظف المستشفى</p>
+                </div>
+
+            </div>
+
+            <button type="button" class="mr-language"
+                    id="languageBtn">English</button>
+
+        </header>
+
+        <section class="mr-heading">
+
+            <div>
+                <h1 data-mr="myRequests">طلباتي</h1>
+                <p data-mr="subtitle">
+                    متابعة وإدارة طلبات الدم الخاصة بالمستشفى
+                </p>
+            </div>
+
+            <a href="new-request.html"
+               class="mr-primary" data-mr="addRequest">
+                + طلب جديد
+            </a>
+
+        </section>
+
+        <div class="mr-demo" data-mr="demo">
+            نسخة تجريبية - لم يتم الربط بالخادم بعد
+        </div>
+
+        <!-- Statistics -->
+
+        <section class="mr-stats">
+
+            <article class="mr-stat">
+                <p data-mr="total">إجمالي الطلبات</p>
+                <h2 id="totalCount">0</h2>
+            </article>
+
+            <article class="mr-stat pending-stat">
+                <p data-mr="pending">قيد الانتظار</p>
+                <h2 id="pendingCount">0</h2>
+            </article>
+
+            <article class="mr-stat accepted-stat">
+                <p data-mr="accepted">مقبولة</p>
+                <h2 id="acceptedCount">0</h2>
+            </article>
+
+            <article class="mr-stat completed-stat">
+                <p data-mr="completed">مكتملة</p>
+                <h2 id="completedCount">0</h2>
+            </article>
+
+        </section>
+
+        <!-- Search and Filters -->
+
+        <section class="mr-panel">
+
+            <h2 data-mr="filters">خيارات البحث والتصفية</h2>
+
+            <form id="filterForm" class="mr-filters">
+
+                <div class="mr-field">
+
+                    <label for="searchInput" data-mr="search">
+                        البحث
+                    </label>
+
+                    <input type="search" id="searchInput"
+                           placeholder="رقم الطلب أو الفصيلة">
+
+                </div>
+
+                <div class="mr-field">
+
+                    <label for="statusFilter" data-mr="status">
+                        الحالة
+                    </label>
+
+                    <select id="statusFilter">
+
+                        <option value="" data-mr="allStatuses">
+                            جميع الحالات
+                        </option>
+
+                        <option value="Pending" data-mr="pending">
+                            قيد الانتظار
+                        </option>
+
+                        <option value="Accepted" data-mr="accepted">
+                            مقبولة
+                        </option>
+
+                        <option value="Completed" data-mr="completed">
+                            مكتملة
+                        </option>
+
+                        <option value="Rejected" data-mr="rejected">
+                            مرفوضة
+                        </option>
+
+                        <option value="Cancelled" data-mr="cancelled">
+                            ملغاة
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mr-field">
+
+                    <label for="priorityFilter" data-mr="priority">
+                        الأولوية
+                    </label>
+
+                    <select id="priorityFilter">
+
+                        <option value="" data-mr="allPriorities">
+                            جميع الأولويات
+                        </option>
+
+                        <option value="Normal" data-mr="normal">
+                            عادي
+                        </option>
+
+                        <option value="Urgent" data-mr="urgent">
+                            عاجل
+                        </option>
+
+                        <option value="Critical" data-mr="critical">
+                            حرج
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button type="reset" class="mr-secondary"
+                        data-mr="reset">
+                    إعادة تعيين
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Requests Table -->
+
+        <section class="mr-panel">
+
+            <div class="mr-table-heading">
+
+                <h2 data-mr="requestList">قائمة الطلبات</h2>
+
+                <span id="resultCount"></span>
+
+            </div>
+
+            <p id="requestNotice" class="mr-notice"
+               role="status" hidden></p>
+
+            <div class="mr-table-wrapper">
+
+                <table class="mr-table">
+
+                    <thead>
+                        <tr>
+                            <th data-mr="requestId">رقم الطلب</th>
+                            <th data-mr="bloodBank">بنك الدم</th>
+                            <th data-mr="bloodGroup">الفصيلة</th>
+                            <th data-mr="quantity">الكمية</th>
+                            <th data-mr="priority">الأولوية</th>
+                            <th data-mr="status">الحالة</th>
+                            <th data-mr="date">التاريخ</th>
+                            <th data-mr="actions">الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="requestsBody"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="mr-empty" id="emptyState" hidden>
+
+                <h3 data-mr="noRequests">لا توجد طلبات</h3>
+
+                <p data-mr="noRequestsMessage">
+                    لا توجد طلبات مطابقة لخيارات البحث
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

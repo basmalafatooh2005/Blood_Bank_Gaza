@@ -1,0 +1,287 @@
+﻿
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Bank | New Request</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+     <script src="../js/translations.js" defer></script>
+    <script src="../js/inventory-data.js" defer></script>
+    <script src="../js/new-request.js" defer></script>
+</head>
+
+<body class="dashboard-page new-request-page">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <button id="closeSidebarBtn"
+                class="close-sidebar-btn"
+                type="button"
+                aria-label="Close menu">
+            &times;
+        </button>
+
+        <div class="sidebar-brand">
+
+            <svg viewBox="0 0 24 24"
+                 width="32"
+                 height="32"
+                 fill="currentColor">
+
+                <path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/>
+
+            </svg>
+
+            <h2 data-search-i18n="brand">بنك الدم</h2>
+
+        </div>
+
+        <p class="sidebar-subtitle"
+           data-search-i18n="portal">
+            بوابة المستشفى
+        </p>
+
+        <nav class="sidebar-nav">
+
+    <a href="hospital-dashboard.html"
+       class="nav-link"
+       data-search-i18n="dashboard">
+        لوحة التحكم
+    </a>
+
+    <a href="blood-search.html"
+       class="nav-link"
+       data-search-i18n="bloodSearch">
+        البحث عن الدم
+    </a>
+
+    <a href="new-request.html"
+       class="nav-link active"
+       aria-current="page"
+       data-search-i18n="newRequest">
+        طلب جديد
+    </a>
+
+    <a href="my-requests.html" class="nav-link" data-search-i18n="myRequests">طلباتي</a>
+
+    <a href="notifications.html" class="nav-link" data-search-i18n="notifications">Notifications</a>
+
+</nav>
+
+        <a href="../index.html"
+           class="search-back-login"
+           data-search-i18n="backToLogin">
+            العودة لتسجيل الدخول
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+
+        <!-- Header -->
+        <header class="dashboard-header">
+
+            <button id="menuBtn"
+                    class="menu-btn"
+                    type="button"
+                    aria-label="Menu"
+                    aria-controls="sidebar"
+                    aria-expanded="false">
+                ☰
+            </button>
+
+            <div class="institution-info">
+
+                <strong data-search-i18n="hospital">
+                    مستشفى تجريبي
+                </strong>
+
+                <p data-search-i18n="hospitalStaff">
+                    موظف المستشفى
+                </p>
+
+            </div>
+
+            <button id="searchLanguageBtn"
+                    class="language-btn"
+                    type="button">
+                English
+            </button>
+
+        </header>
+
+       <main class="dashboard-content">
+
+    <div class="page-heading">
+
+        <h1 data-i18n="newRequest">
+            طلب جديد
+        </h1>
+
+        <p data-i18n="requestSubtitle">
+            إرسال طلب للحصول على وحدات الدم
+        </p>
+
+    </div>
+
+    <div class="demo-banner" data-i18n="requestDemo">
+        نسخة تجريبية - لم يتم الربط بالخادم بعد
+    </div>
+
+    <section class="dashboard-panel">
+
+        <h2 data-i18n="requestDetails">
+            تفاصيل طلب الدم
+        </h2>
+
+        <form id="requestForm" class="request-form">
+
+            <div class="request-form-grid">
+
+                <div class="request-field">
+
+                    <label for="inventorySelect"
+                           data-i18n="selectInventory">
+                        اختيار مخزون الدم
+                    </label>
+
+                    <select id="inventorySelect" required>
+                    </select>
+
+                </div>
+
+                <div class="request-field">
+
+                    <label for="bankName"
+                           data-i18n="bloodBank">
+                        بنك الدم
+                    </label>
+
+                    <input id="bankName" readonly>
+
+                </div>
+
+                <div class="request-field">
+
+                    <label for="bloodGroup"
+                           data-i18n="bloodGroup">
+                        فصيلة الدم
+                    </label>
+
+                    <input id="bloodGroup" readonly>
+
+                </div>
+
+                <div class="request-field">
+
+                    <label for="bloodComponent"
+                           data-i18n="bloodComponent">
+                        مكون الدم
+                    </label>
+
+                    <input id="bloodComponent" readonly>
+
+                </div>
+
+                <div class="request-field">
+
+                    <label for="availableQuantity"
+                           data-i18n="availableUnits">
+                        الوحدات المتاحة
+                    </label>
+
+                    <input id="availableQuantity"
+                           type="number" readonly>
+
+                </div>
+
+                <div class="request-field">
+
+                    <label for="requestedQuantity"
+                           data-i18n="requestedQuantity">
+                        الكمية المطلوبة
+                    </label>
+
+                    <input id="requestedQuantity"
+                           type="number"
+                           min="1"
+                           step="1"
+                           required>
+
+                </div>
+
+                <div class="request-field">
+
+                    <label for="priority"
+                           data-i18n="priority">
+                        الأولوية
+                    </label>
+
+                    <select id="priority" required>
+
+                        <option value="Normal"
+                                data-i18n="normal">
+                            عادي
+                        </option>
+
+                        <option value="Urgent"
+                                data-i18n="urgent">
+                            عاجل
+                        </option>
+
+                        <option value="Critical"
+                                data-i18n="critical">
+                            حرج
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div id="requestMessage"
+                 class="request-message"
+                 role="status">
+            </div>
+
+            <div class="request-actions">
+
+                <button type="submit"
+                        class="primary-btn"
+                        data-i18n="submitRequest">
+                    إرسال الطلب
+                </button>
+
+                <button type="button"
+                        class="request-cancel-btn"
+                        onclick="location.href='blood-search.html'"
+                        data-i18n="cancel">
+                    إلغاء
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+    </div>
+
+</body>
+
+</html>
+
+
+

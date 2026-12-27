@@ -1,0 +1,328 @@
+﻿
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Blood Bank</title>
+
+    <link rel="stylesheet"
+          href="../css/admin-dashboard.css">
+
+    <script src="../js/inventory-data.js" defer></script>
+    <script src="../js/admin-dashboard.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <button class="close-menu" id="closeMenu"
+                aria-label="Close menu">
+            &times;
+        </button>
+
+        <div class="brand">
+            <span>♦</span> Blood Bank
+        </div>
+
+        <p class="portal" data-ad="portal">
+            Admin Portal
+        </p>
+
+        <nav>
+
+            <a href="admin-dashboard.html"
+               class="nav-link active"
+               data-ad="dashboard">
+                Dashboard
+            </a>
+
+            <a href="institutions.html" data-ready="true"
+               class="nav-link"
+               data-ad="institutions">
+                Institutions
+            </a>
+
+            <a href="users.html" data-ready="true"
+               class="nav-link"
+               data-ad="users">
+                Users
+            </a>
+
+        </nav>
+
+        <a href="../index.html"
+           class="back-login"
+           data-ad="back">
+            Back to Sign In
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="profile">
+
+                <button id="openMenu"
+                        class="menu-btn"
+                        aria-label="Open menu">
+                    &#9776;
+                </button>
+
+                <div>
+                    <strong data-ad="administrator">
+                        System Administrator
+                    </strong>
+
+                    <p data-ad="role">
+                        Admin
+                    </p>
+                </div>
+
+            </div>
+
+            <button id="languageBtn"
+                    class="secondary-btn">
+                العربية
+            </button>
+
+        </header>
+
+        <!-- Page Title -->
+
+        <section class="page-heading">
+
+            <div>
+
+                <h1 data-ad="title">
+                    Admin Dashboard
+                </h1>
+
+                <p data-ad="subtitle">
+                    Monitor institutions, inventory and requests
+                </p>
+
+            </div>
+
+            <button id="refreshBtn"
+                    class="primary-btn"
+                    data-ad="refresh">
+                Refresh Data
+            </button>
+
+        </section>
+
+        <div class="demo-banner" data-ad="demo">
+            Demo version - Backend not connected yet
+        </div>
+
+        <!-- Statistics -->
+
+        <section class="statistics">
+
+            <article class="stat-card red">
+                <p data-ad="hospitals">Hospitals</p>
+                <h2 id="hospitalCount">0</h2>
+            </article>
+
+            <article class="stat-card red">
+                <p data-ad="bloodBanks">Blood Banks</p>
+                <h2 id="bankCount">0</h2>
+            </article>
+
+            <article class="stat-card blue">
+                <p data-ad="totalUsers">Total Users</p>
+                <h2 id="userCount">0</h2>
+            </article>
+
+            <article class="stat-card green">
+                <p data-ad="available">Available Units</p>
+                <h2 id="availableCount">0</h2>
+            </article>
+
+            <article class="stat-card red">
+                <p data-ad="totalRequests">Total Requests</p>
+                <h2 id="requestCount">0</h2>
+            </article>
+
+            <article class="stat-card orange">
+                <p data-ad="pending">Pending Requests</p>
+                <h2 id="pendingCount">0</h2>
+            </article>
+
+            <article class="stat-card blue">
+                <p data-ad="accepted">Accepted Requests</p>
+                <h2 id="acceptedCount">0</h2>
+            </article>
+
+            <article class="stat-card green">
+                <p data-ad="completed">Completed Requests</p>
+                <h2 id="completedCount">0</h2>
+            </article>
+
+        </section>
+
+        <!-- Analytics -->
+
+        <section class="analytics-grid">
+
+            <article class="panel">
+
+                <h2 data-ad="availability">
+                    Blood Availability
+                </h2>
+
+                <p class="panel-description"
+                   data-ad="availabilityDescription">
+                    Available blood units across all blood banks
+                </p>
+
+                <div id="bloodChart"
+                     class="blood-chart">
+                </div>
+
+            </article>
+
+            <article class="panel">
+
+                <h2 data-ad="distribution">
+                    Request Status Distribution
+                </h2>
+
+                <p class="panel-description"
+                   data-ad="distributionDescription">
+                    Overview of all blood requests
+                </p>
+
+                <div id="requestChart"
+                     class="request-chart">
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- Low Stock Alerts -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+
+                <h2 data-ad="lowStock">
+                    Low Stock Alerts
+                </h2>
+
+                <span id="alertCount"
+                      class="alert-count">
+                    0
+                </span>
+
+            </div>
+
+            <div id="stockAlerts"
+                 class="stock-alerts">
+            </div>
+
+        </section>
+
+        <!-- Recent Requests -->
+
+        <section class="panel">
+
+            <h2 data-ad="recent">
+                Recent Requests
+            </h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th data-ad="requestId">Request ID</th>
+                            <th data-ad="hospital">Hospital</th>
+                            <th data-ad="bloodBank">Blood Bank</th>
+                            <th data-ad="bloodGroup">Blood Group</th>
+                            <th data-ad="quantity">Quantity</th>
+                            <th data-ad="priority">Priority</th>
+                            <th data-ad="status">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentRequests"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Quick Actions -->
+
+        <section class="panel">
+
+            <h2 data-ad="quickActions">
+                Quick Actions
+            </h2>
+
+            <div class="quick-actions">
+
+                <a href="institutions.html" data-ready="true"
+                   class="action-card">
+
+                    <span class="action-icon">&#9638;</span>
+
+                    <div>
+                        <strong data-ad="manageInstitutions">
+                            Manage Institutions
+                        </strong>
+
+                        <p data-ad="institutionsDescription">
+                            Manage hospitals and blood banks
+                        </p>
+                    </div>
+
+                </a>
+
+                <a href="users.html" data-ready="true"
+                   class="action-card">
+
+                    <span class="action-icon">&#9823;</span>
+
+                    <div>
+                        <strong data-ad="manageUsers">
+                            Manage Users
+                        </strong>
+
+                        <p data-ad="usersDescription">
+                            Manage user accounts and roles
+                        </p>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer data-ad="footer">
+            Blood Bank Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>
+
+

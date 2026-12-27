@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank | Institutions</title>
+    <link rel="stylesheet" href="../css/institutions.css">
+    <script src="../js/institutions.js" defer></script>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <button class="close-menu" id="closeMenu">&times;</button>
+
+        <h2 class="brand">♦ Blood Bank</h2>
+
+        <p class="portal" data-t="portal">Admin Portal</p>
+
+        <nav>
+            <a href="admin-dashboard.html" data-t="dashboard">
+                Dashboard
+            </a>
+
+            <a href="institutions.html" class="active" data-t="institutions">
+                Institutions
+            </a>
+
+            <a href="users.html" data-t="users">
+                Users
+            </a>
+        </nav>
+
+        <a class="back-login" href="../index.html" data-t="back">
+            Back to Sign In
+        </a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="profile">
+                <button id="openMenu" class="menu-btn">☰</button>
+
+                <div>
+                    <strong data-t="admin">System Administrator</strong>
+                    <p data-t="portal">Admin Portal</p>
+                </div>
+            </div>
+
+            <button id="languageBtn" class="secondary-btn">
+                العربية
+            </button>
+
+        </header>
+
+        <section class="page-header">
+
+            <div>
+                <h1 data-t="title">Institutions Management</h1>
+                <p data-t="subtitle">
+                    Manage hospitals and blood banks
+                </p>
+            </div>
+
+            <button class="primary-btn" id="addBtn" data-t="add">
+                + Add Institution
+            </button>
+
+        </section>
+
+        <div class="demo-banner" data-t="demo">
+            Demo version - Backend not connected yet
+        </div>
+
+        <section class="statistics">
+
+            <article class="stat-card">
+                <p data-t="total">Total Institutions</p>
+                <strong id="totalCount">0</strong>
+            </article>
+
+            <article class="stat-card blue">
+                <p data-t="hospitals">Hospitals</p>
+                <strong id="hospitalCount">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <p data-t="banks">Blood Banks</p>
+                <strong id="bankCount">0</strong>
+            </article>
+
+            <article class="stat-card green">
+                <p data-t="active">Active Institutions</p>
+                <strong id="activeCount">0</strong>
+            </article>
+
+            <article class="stat-card orange">
+                <p data-t="inactive">Inactive Institutions</p>
+                <strong id="inactiveCount">0</strong>
+            </article>
+
+        </section>
+
+        <section class="panel">
+
+            <h2 data-t="filters">Search and Filters</h2>
+
+            <div class="filters">
+
+                <div class="field">
+                    <label for="searchInput" data-t="search">Search</label>
+                    <input id="searchInput" type="search">
+                </div>
+
+                <div class="field">
+                    <label for="typeFilter" data-t="type">Institution Type</label>
+
+                    <select id="typeFilter">
+                        <option value="" data-t="allTypes">All Types</option>
+                        <option value="Hospital" data-t="hospital">Hospital</option>
+                        <option value="Blood_Bank" data-t="bank">Blood Bank</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="statusFilter" data-t="status">Status</label>
+
+                    <select id="statusFilter">
+                        <option value="" data-t="allStatuses">All Statuses</option>
+                        <option value="active" data-t="activeStatus">Active</option>
+                        <option value="inactive" data-t="inactiveStatus">Inactive</option>
+                    </select>
+                </div>
+
+                <button id="resetBtn" class="secondary-btn" data-t="reset">
+                    Reset
+                </button>
+
+            </div>
+
+        </section>
+
+        <div id="message" role="status" hidden></div>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2 data-t="list">Institutions List</h2>
+                <span id="resultCount"></span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th data-t="name">Institution Name</th>
+                            <th data-t="type">Institution Type</th>
+                            <th data-t="location">Location</th>
+                            <th data-t="phone">Phone</th>
+                            <th data-t="status">Status</th>
+                            <th data-t="actions">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="institutionRows"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="institutionDialog">
+
+        <form id="institutionForm">
+
+            <div class="panel-header">
+                <h2 id="dialogTitle">Add Institution</h2>
+                <button type="button" id="closeDialog" class="dialog-close">
+                    &times;
+                </button>
+            </div>
+
+            <input type="hidden" id="institutionId">
+
+            <div class="field">
+                <label for="nameEn" data-t="nameEn">English Name</label>
+                <input id="nameEn" required maxlength="100">
+            </div>
+
+            <div class="field">
+                <label for="nameAr" data-t="nameAr">Arabic Name</label>
+                <input id="nameAr" dir="rtl" required maxlength="100">
+            </div>
+
+            <div class="field">
+                <label for="institutionType" data-t="type">Institution Type</label>
+
+                <select id="institutionType" required>
+                    <option value="Hospital" data-t="hospital">Hospital</option>
+                    <option value="Blood_Bank" data-t="bank">Blood Bank</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="institutionLocation" data-t="location">Location</label>
+                <input id="institutionLocation" required maxlength="100">
+            </div>
+
+            <div class="field">
+                <label for="institutionPhone" data-t="phone">Phone</label>
+                <input id="institutionPhone" type="tel" maxlength="25">
+            </div>
+
+            <div class="field">
+                <label for="institutionStatus" data-t="status">Status</label>
+
+                <select id="institutionStatus">
+                    <option value="active" data-t="activeStatus">Active</option>
+                    <option value="inactive" data-t="inactiveStatus">Inactive</option>
+                </select>
+            </div>
+
+            <p id="formError" class="form-error" hidden></p>
+
+            <div class="dialog-actions">
+
+                <button type="button" id="cancelBtn"
+                        class="secondary-btn" data-t="cancel">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn" data-t="save">
+                    Save Institution
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</body>
+</html>

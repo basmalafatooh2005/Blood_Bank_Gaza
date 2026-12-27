@@ -1,0 +1,422 @@
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #850000;
+    --background: #f3f4f7;
+    --text: #192536;
+    --muted: #758091;
+    --border: #e2e5e9;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ir-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 250px;
+    background: linear-gradient(160deg, #591111, #8b0000);
+    color: white;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.ir-sidebar h2 {
+    font-size: 25px;
+    margin-bottom: 55px;
+}
+
+.ir-portal {
+    color: #e4c9c9;
+    font-size: 14px;
+}
+
+.ir-sidebar nav {
+    display: grid;
+    gap: 10px;
+}
+
+.ir-sidebar a {
+    color: white;
+    text-decoration: none;
+    padding: 18px 15px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+.ir-sidebar nav a:hover,
+.ir-sidebar nav a.active {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.ir-sidebar nav a.active {
+    border-inline-start: 3px solid white;
+    font-weight: bold;
+}
+
+.ir-back {
+    margin-top: auto;
+    text-align: center;
+    border: 1px solid #ffffff44;
+}
+
+.ir-main {
+    margin-inline-start: 250px;
+    padding: 30px;
+    min-width: 0;
+}
+
+.ir-header,
+.ir-heading,
+.ir-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.ir-header {
+    margin-bottom: 30px;
+}
+
+.ir-header p,
+.ir-heading p {
+    color: var(--muted);
+    margin: 10px 0;
+}
+
+.ir-header p {
+    font-size: 13px;
+}
+
+.ir-heading h1 {
+    font-size: 32px;
+    margin: 0;
+}
+
+.ir-primary,
+.ir-outline {
+    padding: 14px 20px;
+    border-radius: 9px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.ir-primary {
+    color: white;
+    background: var(--red);
+    border: 1px solid var(--red);
+}
+
+.ir-primary:hover {
+    background: #a00000;
+}
+
+.ir-outline {
+    background: white;
+    border: 1px solid #d8bcbc;
+    color: var(--red);
+}
+
+.ir-outline:hover {
+    background: #fff0f0;
+}
+
+.ir-demo {
+    padding: 17px;
+    margin: 22px 0;
+    background: #fff9eb;
+    color: #92703c;
+    border: 1px solid #ebd6a7;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.ir-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ir-stat {
+    background: white;
+    padding: 25px 20px;
+    border-radius: 13px;
+    border-top: 4px solid currentColor;
+}
+
+.ir-stat span {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.ir-stat strong {
+    font-size: 32px;
+}
+
+.total {
+    color: #850000;
+}
+
+.pending {
+    color: #d48806;
+}
+
+.accepted {
+    color: #2563eb;
+}
+
+.completed {
+    color: #15803d;
+}
+
+.ir-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.ir-panel h2 {
+    font-size: 19px;
+    margin: 0 0 22px;
+}
+
+.ir-filters {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.ir-filters label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.ir-filters input,
+.ir-filters select {
+    width: 100%;
+    height: 46px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: #f8f9fa;
+    border-radius: 8px;
+    color: var(--text);
+}
+
+.ir-list-heading span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.ir-table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 16px 10px;
+    text-align: start;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+th {
+    background: #f3f4f7;
+    color: #657387;
+}
+
+.ir-badge {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.ir-badge.pending,
+.ir-badge.urgent {
+    background: #fff2cc;
+    color: #a96b00;
+}
+
+.ir-badge.accepted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.ir-badge.completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.ir-badge.rejected,
+.ir-badge.critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.ir-badge.cancelled,
+.ir-badge.normal {
+    background: #eef0f3;
+    color: #64748b;
+}
+
+.ir-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.ir-action {
+    padding: 9px 12px;
+    border: 1px solid #d8bcbc;
+    border-radius: 7px;
+    background: white;
+    color: #850000;
+    font-size: 12px;
+}
+
+.ir-action.accept,
+.ir-action.complete {
+    background: #15803d;
+    border-color: #15803d;
+    color: white;
+}
+
+.ir-message {
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.ir-message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.ir-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.ir-empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px;
+}
+
+.ir-menu,
+.ir-close {
+    display: none;
+}
+
+@media (max-width: 1000px) {
+    .ir-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ir-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+
+    .ir-main {
+        margin-inline-start: 0;
+        padding: 16px;
+    }
+
+    .ir-sidebar {
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 0.25s, visibility 0.25s;
+    }
+
+    html[dir="rtl"] .ir-sidebar {
+        transform: translateX(100%);
+    }
+
+    .ir-sidebar.open,
+    html[dir="rtl"] .ir-sidebar.open {
+        visibility: visible;
+        transform: translateX(0);
+    }
+
+    .ir-menu,
+    .ir-close {
+        display: block;
+        background: transparent;
+        border: 0;
+        font-size: 24px;
+    }
+
+    .ir-close {
+        color: white;
+        align-self: flex-end;
+    }
+
+    .ir-heading h1 {
+        font-size: 24px;
+    }
+
+    .ir-heading {
+        flex-wrap: wrap;
+    }
+
+    .ir-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .ir-panel {
+        padding: 15px;
+    }
+
+    .ir-stat {
+        padding: 20px 14px;
+    }
+
+    .ir-stat strong {
+        font-size: 27px;
+    }
+}

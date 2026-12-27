@@ -1,0 +1,1026 @@
+/* =================================
+   Blood Bank - Dashboard Layout
+   ================================= */
+
+.dashboard-page {
+    display: flex;
+    min-height: 100vh;
+    background: var(--background);
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 18px;
+    background: linear-gradient(
+        160deg,
+        #590D0D,
+        #8A0303
+    );
+    color: white;
+    overflow-y: auto;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    margin-bottom: 30px;
+}
+
+.sidebar-brand h2 {
+    font-size: 24px;
+}
+
+.sidebar-label {
+    font-size: 13px;
+    opacity: 0.75;
+    padding-inline-start: 12px;
+    margin-bottom: 15px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-link {
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: white;
+    text-align: start;
+    transition: 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.nav-link.active {
+    font-weight: 600;
+    border-inline-start: 3px solid white;
+}
+
+.nav-link:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.logout-link {
+    margin-top: auto;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+}
+
+/* Main Area */
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard-header {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 30px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
+
+.institution-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.institution-info strong {
+    font-size: 16px;
+}
+
+.institution-info span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.dashboard-language-btn {
+    background: #FFF5F5;
+    color: var(--primary);
+    border: 1px solid #F1D4D4;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-weight: 600;
+}
+
+.dashboard-language-btn:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.menu-btn {
+    display: none;
+    border: none;
+    background: #FFF5F5;
+    color: var(--primary);
+    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    font-size: 23px;
+}
+
+/* Dashboard Content */
+
+.dashboard-content {
+    max-width: 1500px;
+    margin: auto;
+    padding: 30px;
+}
+
+.page-heading h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.dashboard-content > .demo-notice {
+    margin: 18px 0 24px;
+}
+
+/* Statistics Cards */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-card p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 34px;
+    color: var(--primary);
+}
+
+.urgent-card {
+    border-top-color: var(--danger);
+}
+
+.urgent-card h2 {
+    color: var(--danger);
+}
+
+.completed-card {
+    border-top-color: var(--success);
+}
+
+.completed-card h2 {
+    color: var(--success);
+}
+
+/* Dashboard Panels */
+
+.dashboard-panel {
+    background: white;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.panel-heading h2 {
+    font-size: 20px;
+}
+
+.primary-btn {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+}
+
+.primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Blood Groups */
+
+.blood-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.blood-card {
+    background: #FFF5F5;
+    border: 1px solid #F1D4D4;
+    border-radius: 12px;
+    padding: 18px 8px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.blood-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+}
+
+.blood-card h3 {
+    color: var(--primary);
+    font-size: 25px;
+    direction: ltr;
+    margin-bottom: 10px;
+}
+
+.blood-card strong {
+    display: block;
+    font-size: 22px;
+}
+
+.blood-card span {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Requests Table */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+.requests-table th,
+.requests-table td {
+    padding: 14px;
+    text-align: start;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.requests-table th {
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.requests-table tbody tr:hover {
+    background: #FFF9F9;
+}
+
+/* Request Status Badges */
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.status-accepted {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.status-completed {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.status-rejected {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.status-cancelled {
+    background: #E2E8F0;
+    color: #475569;
+}
+
+/* =================================
+   Tablet Responsive Design
+   ================================= */
+
+@media (max-width: 1100px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .blood-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* =================================
+   Mobile Responsive Design
+   ================================= */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        inset-inline-start: 0;
+        width: min(250px, 85vw);
+        height: 100dvh;
+        z-index: 1000;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 0.3s, visibility 0.3s;
+    }
+
+    html[dir="rtl"] .sidebar {
+        transform: translateX(100%);
+    }
+
+    .sidebar.open,
+    html[dir="rtl"] .sidebar.open {
+        visibility: visible;
+        transform: translateX(0);
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .dashboard-header {
+        padding: 12px 16px;
+    }
+
+    .dashboard-content {
+        padding: 16px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .stats-grid {
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 28px;
+    }
+
+    .stat-card p {
+        font-size: 12px;
+    }
+
+    .dashboard-panel {
+        padding: 16px;
+    }
+
+    .blood-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .blood-card {
+        padding: 12px 5px;
+    }
+
+    .blood-card h3 {
+        font-size: 20px;
+    }
+
+    .blood-card strong {
+        font-size: 18px;
+    }
+
+    .panel-heading h2 {
+        font-size: 17px;
+    }
+
+    .primary-btn {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .blood-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+/* =================================
+   Blood Stock Indicators
+   ================================= */
+
+.stock-label {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #15803D;
+}
+
+.blood-card.low-stock {
+    background: #FFF1F2;
+    border-color: #FCA5A5;
+}
+
+.low-stock .stock-label {
+    color: #B91C1C;
+}
+
+/* Request Priorities */
+
+.priority-normal {
+    color: #475569;
+}
+
+.priority-urgent {
+    color: #D97706;
+    font-weight: 600;
+}
+
+.priority-critical {
+    color: #DC2626;
+    font-weight: 700;
+}
+.close-sidebar-btn {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    .close-sidebar-btn {
+        display: block;
+        position: absolute;
+        top: 8px;
+        inset-inline-end: 8px;
+        width: 32px;
+        height: 32px;
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+}
+
+/* =====================================
+   Blood Search Page
+   ===================================== */
+
+.blood-search-page .search-page-heading {
+    margin-bottom: 24px;
+}
+
+.blood-search-page .search-page-heading h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+    color: #172334;
+}
+
+.blood-search-page .search-page-heading p {
+    color: #718096;
+    font-size: 15px;
+}
+
+/* Demo Notice */
+
+.search-demo-notice {
+    background: #fff8eb;
+    color: #98621c;
+    border: 1px solid #f1d49e;
+    padding: 14px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+
+/* Sidebar Links */
+
+.blood-search-page .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.blood-search-page .sidebar-nav .nav-link {
+    display: block;
+    padding: 16px;
+    border-radius: 9px;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.blood-search-page .sidebar-nav .nav-link:hover,
+.blood-search-page .sidebar-nav .nav-link.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+.blood-search-page .sidebar-nav .nav-link.active {
+    border-inline-start: 3px solid white;
+    font-weight: bold;
+}
+
+.search-back-login {
+    display: block;
+    margin-top: auto;
+    padding: 16px;
+    text-align: center;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+/* Language Button */
+
+.blood-search-page #searchLanguageBtn {
+    position: static;
+    margin-inline-start: auto;
+}
+
+/* Search Filters */
+
+.search-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.search-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #273444;
+}
+
+.search-field select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce1e7;
+    border-radius: 8px;
+    background: #f8f9fa;
+    color: #273444;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.search-field select:focus {
+    border-color: #900909;
+}
+
+/* Buttons */
+
+.search-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.blood-primary-btn,
+.blood-secondary-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.blood-primary-btn {
+    background: #900909;
+    color: white;
+    border: 1px solid #900909;
+}
+
+.blood-primary-btn:hover {
+    background: #6d0808;
+}
+
+.blood-secondary-btn {
+    background: white;
+    color: #900909;
+    border: 1px solid #900909;
+}
+
+.blood-secondary-btn:hover {
+    background: #fff1f1;
+}
+
+/* Search Results */
+
+.search-results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+#resultsCount {
+    color: #718096;
+    font-size: 14px;
+}
+
+.blood-results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Blood Result Card */
+
+.blood-result-card {
+    background: white;
+    border: 1px solid #e2e5e9;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.blood-result-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.result-blood-group {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    background: #fff0f0;
+    color: #900909;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+    direction: ltr;
+}
+
+.result-bank-info {
+    min-width: 0;
+}
+
+.result-bank-info h3 {
+    font-size: 16px;
+    color: #172334;
+    margin-bottom: 5px;
+}
+
+.result-bank-info p {
+    color: #718096;
+    font-size: 13px;
+}
+
+.result-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 15px 0;
+    border-top: 1px solid #eeeeee;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.result-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #718096;
+}
+
+.result-detail strong {
+    color: #172334;
+    text-align: end;
+}
+
+.result-stock {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stock-available {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.stock-low {
+    background: #fff0d5;
+    color: #a16207;
+}
+
+.stock-empty {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.request-blood-btn {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.request-blood-btn:disabled {
+    background: #d1d5db;
+    border-color: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+/* Empty Results */
+
+.search-empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 45px 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.search-empty-state h3 {
+    color: #273444;
+    margin-bottom: 10px;
+}
+
+.search-empty-state p {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+
+    .blood-results-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .blood-search-page .search-page-heading h1 {
+        font-size: 23px;
+    }
+
+    .search-filters {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .blood-results-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-actions {
+        flex-direction: column;
+    }
+
+    .search-actions button {
+        width: 100%;
+    }
+
+    .blood-result-card {
+        padding: 16px;
+    }
+
+    .search-results-heading h2 {
+        font-size: 18px;
+    }
+
+}
+
+/* =========================
+   New Request Page
+   ========================= */
+
+.new-request-page .page-heading {
+    margin-bottom: 24px;
+}
+
+.new-request-page .page-heading h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.new-request-page .page-heading p {
+    color: #78818b;
+    font-size: 14px;
+}
+
+.request-form {
+    margin-top: 25px;
+}
+
+.request-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.request-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.request-field:first-child {
+    grid-column: 1 / -1;
+}
+
+.request-field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.request-field input,
+.request-field select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #dfe3e8;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #253342;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.request-field input:focus,
+.request-field select:focus {
+    outline: none;
+    border-color: #990b0b;
+    box-shadow: 0 0 0 3px rgba(153, 11, 11, 0.08);
+}
+
+.request-field input[readonly] {
+    background: #f5f6f8;
+    color: #52606d;
+}
+
+.request-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.request-actions button {
+    min-height: 46px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+}
+
+.request-cancel-btn {
+    background: white;
+    color: #990b0b;
+    border: 1px solid #990b0b;
+}
+
+.request-cancel-btn:hover {
+    background: #fff2f2;
+}
+
+.request-message:empty {
+    display: none;
+}
+
+.request-message {
+    padding: 14px;
+    margin-top: 20px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.request-message.success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.request-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+
+    .request-form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .request-actions {
+        flex-direction: column;
+    }
+
+    .request-actions button {
+        width: 100%;
+    }
+
+    .new-request-page .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .request-field input,
+    .request-field select {
+        font-size: 16px;
+    }
+
+}

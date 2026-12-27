@@ -1,0 +1,316 @@
+﻿
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Bank | Blood Search</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <script src="../js/inventory-data.js" defer></script>
+    <script src="../js/blood-search.js" defer></script>
+</head>
+
+<body class="dashboard-page blood-search-page">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <button id="closeSidebarBtn"
+                class="close-sidebar-btn"
+                type="button"
+                aria-label="Close menu">
+            &times;
+        </button>
+
+        <div class="sidebar-brand">
+
+            <svg viewBox="0 0 24 24"
+                 width="32"
+                 height="32"
+                 fill="currentColor">
+
+                <path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/>
+
+            </svg>
+
+            <h2 data-search-i18n="brand">بنك الدم</h2>
+
+        </div>
+
+        <p class="sidebar-subtitle"
+           data-search-i18n="portal">
+            بوابة المستشفى
+        </p>
+
+        <nav class="sidebar-nav">
+
+            <a href="hospital-dashboard.html"
+               class="nav-link"
+               data-search-i18n="dashboard">
+                لوحة التحكم
+            </a>
+
+            <a href="blood-search.html"
+               class="nav-link active"
+               aria-current="page"
+               data-search-i18n="bloodSearch">
+                البحث عن الدم
+            </a>
+
+            <a href="new-request.html"
+   class="nav-link"
+   data-search-i18n="newRequest">
+    طلب جديد
+</a>
+
+            <a href="my-requests.html" class="nav-link" data-search-i18n="myRequests">طلباتي</a>
+
+            <a href="notifications.html" class="nav-link" data-search-i18n="notifications">Notifications</a>
+
+        </nav>
+
+        <a href="../index.html"
+           class="search-back-login"
+           data-search-i18n="backToLogin">
+            العودة لتسجيل الدخول
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+
+        <!-- Header -->
+        <header class="dashboard-header">
+
+            <button id="menuBtn"
+                    class="menu-btn"
+                    type="button"
+                    aria-label="Menu"
+                    aria-controls="sidebar"
+                    aria-expanded="false">
+                ☰
+            </button>
+
+            <div class="institution-info">
+
+                <strong data-search-i18n="hospital">
+                    مستشفى تجريبي
+                </strong>
+
+                <p data-search-i18n="hospitalStaff">
+                    موظف المستشفى
+                </p>
+
+            </div>
+
+            <button id="searchLanguageBtn"
+                    class="language-btn"
+                    type="button">
+                English
+            </button>
+
+        </header>
+
+        <main class="dashboard-content">
+
+            <!-- Page Title -->
+            <div class="search-page-heading">
+
+                <h1 data-search-i18n="bloodSearch">
+                    البحث عن الدم
+                </h1>
+
+                <p data-search-i18n="subtitle">
+                    ابحث عن وحدات الدم المتوفرة في بنوك الدم
+                </p>
+
+            </div>
+
+            <!-- Demo Notice -->
+            <div class="search-demo-notice"
+                 data-search-i18n="demo">
+                نسخة تجريبية - لم يتم الربط بالخادم بعد
+            </div>
+
+            <!-- Search Filters -->
+            <section class="dashboard-panel">
+
+                <h2 data-search-i18n="filters">
+                    خيارات البحث
+                </h2>
+
+                <form id="bloodSearchForm">
+
+                    <div class="search-filters">
+
+                        <!-- Blood Group -->
+                        <div class="search-field">
+
+                            <label for="bloodGroup"
+                                   data-search-i18n="bloodGroup">
+                                فصيلة الدم
+                            </label>
+
+                            <select id="bloodGroup">
+
+                                <option value=""
+                                        data-search-i18n="allGroups">
+                                    جميع الفصائل
+                                </option>
+
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Blood Component -->
+                        <div class="search-field">
+
+                            <label for="bloodComponent"
+                                   data-search-i18n="component">
+                                مكون الدم
+                            </label>
+
+                            <select id="bloodComponent">
+
+                                <option value=""
+                                        data-search-i18n="allComponents">
+                                    جميع المكونات
+                                </option>
+
+                                <option value="Whole Blood"
+                                        data-search-i18n="wholeBlood">
+                                    الدم الكامل
+                                </option>
+
+                                <option value="Red Blood Cells"
+                                        data-search-i18n="redCells">
+                                    كريات الدم الحمراء
+                                </option>
+
+                                <option value="Plasma"
+                                        data-search-i18n="plasma">
+                                    البلازما
+                                </option>
+
+                                <option value="Platelets"
+                                        data-search-i18n="platelets">
+                                    الصفائح الدموية
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Location -->
+                        <div class="search-field">
+
+                            <label for="location"
+                                   data-search-i18n="location">
+                                المنطقة
+                            </label>
+
+                            <select id="location">
+
+                                <option value=""
+                                        data-search-i18n="allLocations">
+                                    جميع المناطق
+                                </option>
+
+                                <option value="Gaza"
+                                        data-search-i18n="gaza">
+                                    غزة
+                                </option>
+
+                                <option value="North Gaza"
+                                        data-search-i18n="northGaza">
+                                    شمال غزة
+                                </option>
+
+                                <option value="Deir Al-Balah"
+                                        data-search-i18n="deir">
+                                    دير البلح
+                                </option>
+
+                                <option value="Khan Younis"
+                                        data-search-i18n="khan">
+                                    خان يونس
+                                </option>
+
+                                <option value="Rafah"
+                                        data-search-i18n="rafah">
+                                    رفح
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="search-actions">
+
+                        <button type="submit"
+                                class="blood-primary-btn"
+                                data-search-i18n="search">
+                            البحث
+                        </button>
+
+                        <button type="reset"
+                                class="blood-secondary-btn"
+                                data-search-i18n="reset">
+                            إعادة تعيين
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- Search Results -->
+            <section class="dashboard-panel">
+
+                <div class="search-results-heading">
+
+                    <h2 data-search-i18n="results">
+                        نتائج البحث
+                    </h2>
+
+                    <span id="resultsCount"
+                          aria-live="polite"></span>
+
+                </div>
+
+                <div id="bloodSearchResults"
+                     class="blood-results-grid">
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
+
+
+

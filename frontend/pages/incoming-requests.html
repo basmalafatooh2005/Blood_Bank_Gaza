@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank | Incoming Requests</title>
+
+    <link rel="stylesheet" href="../css/incoming-requests.css">
+
+    <script src="../js/inventory-data.js" defer></script>
+    <script src="../js/incoming-requests.js" defer></script>
+</head>
+
+<body>
+
+    <aside class="ir-sidebar" id="sidebar">
+
+        <button id="closeMenu" class="ir-close">×</button>
+
+        <h2>♦ Blood Bank</h2>
+
+        <p class="ir-portal" data-t="portal">Blood Bank Portal</p>
+
+        <nav>
+            <a href="blood-bank-dashboard.html" data-t="dashboard">
+                Dashboard
+            </a>
+
+            <a href="blood-inventory.html" data-t="inventory">
+                Blood Inventory
+            </a>
+
+            <a href="incoming-requests.html" class="active" data-t="incoming">
+                Incoming Requests
+            </a>
+        </nav>
+
+        <a href="../index.html" class="ir-back" data-t="back">
+            Back to Sign In
+        </a>
+
+    </aside>
+
+    <main class="ir-main">
+
+        <header class="ir-header">
+
+            <button id="openMenu" class="ir-menu">☰</button>
+
+            <div>
+                <strong id="bankName">Demo Blood Bank 1</strong>
+                <p data-t="staff">Blood Bank Staff</p>
+            </div>
+
+            <button id="languageBtn" class="ir-outline">
+                العربية
+            </button>
+
+        </header>
+
+        <section class="ir-heading">
+
+            <div>
+                <h1 data-t="incoming">Incoming Requests</h1>
+
+                <p data-t="subtitle">
+                    Manage incoming hospital blood requests
+                </p>
+            </div>
+
+            <button id="refreshBtn" class="ir-primary" data-t="refresh">
+                Refresh
+            </button>
+
+        </section>
+
+        <div class="ir-demo" data-t="demo">
+            Demo version - Backend not connected yet
+        </div>
+
+        <section class="ir-stats">
+
+            <article class="ir-stat total">
+                <span data-t="total">Total Requests</span>
+                <strong id="totalCount">0</strong>
+            </article>
+
+            <article class="ir-stat pending">
+                <span data-t="pending">Pending</span>
+                <strong id="pendingCount">0</strong>
+            </article>
+
+            <article class="ir-stat accepted">
+                <span data-t="accepted">Accepted</span>
+                <strong id="acceptedCount">0</strong>
+            </article>
+
+            <article class="ir-stat completed">
+                <span data-t="completed">Completed</span>
+                <strong id="completedCount">0</strong>
+            </article>
+
+        </section>
+
+        <section class="ir-panel">
+
+            <h2 data-t="filters">Search and Filters</h2>
+
+            <div class="ir-filters">
+
+                <div>
+                    <label for="searchInput" data-t="search">Search</label>
+                    <input id="searchInput" type="search">
+                </div>
+
+                <div>
+                    <label for="statusFilter" data-t="status">Status</label>
+
+                    <select id="statusFilter">
+                        <option value="" data-t="allStatuses">All Statuses</option>
+                        <option value="Pending" data-t="pending">Pending</option>
+                        <option value="Accepted" data-t="accepted">Accepted</option>
+                        <option value="Completed" data-t="completed">Completed</option>
+                        <option value="Rejected" data-t="rejected">Rejected</option>
+                        <option value="Cancelled" data-t="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="priorityFilter" data-t="priority">Priority</label>
+
+                    <select id="priorityFilter">
+                        <option value="" data-t="allPriorities">All Priorities</option>
+                        <option value="Normal" data-t="normal">Normal</option>
+                        <option value="Urgent" data-t="urgent">Urgent</option>
+                        <option value="Critical" data-t="critical">Critical</option>
+                    </select>
+                </div>
+
+                <button id="resetBtn" class="ir-outline" data-t="reset">
+                    Reset
+                </button>
+
+            </div>
+
+        </section>
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+        <section class="ir-panel">
+
+            <div class="ir-list-heading">
+                <h2 data-t="requestList">Incoming Request List</h2>
+                <span id="resultCount"></span>
+            </div>
+
+            <div class="ir-table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th data-t="requestId">Request ID</th>
+                            <th data-t="hospital">Hospital</th>
+                            <th data-t="group">Blood Group</th>
+                            <th data-t="component">Component</th>
+                            <th data-t="quantity">Quantity</th>
+                            <th data-t="priority">Priority</th>
+                            <th data-t="status">Status</th>
+                            <th data-t="date">Date</th>
+                            <th data-t="actions">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="requestRows"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

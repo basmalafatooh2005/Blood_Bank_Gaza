@@ -1,0 +1,228 @@
+﻿
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank | Dashboard</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/my-requests.css">
+    <link rel="stylesheet" href="../css/blood-bank-dashboard.css">
+
+    <script src="../js/mock-data.js" defer></script>
+    <script src="../js/inventory-data.js" defer></script>
+    <script src="../js/blood-bank-dashboard.js" defer></script>
+</head>
+
+<body class="dashboard-page my-requests-page bank-page">
+
+    <aside class="sidebar" id="sidebar">
+
+        <button class="close-sidebar-btn"
+                id="closeSidebarBtn" type="button"
+                aria-label="Close menu">
+            &times;
+        </button>
+
+        <div class="sidebar-brand">
+            <h2>
+                <span class="bank-drop"></span>
+                <span data-bb="brand">Blood Bank</span>
+            </h2>
+        </div>
+
+        <p class="sidebar-subtitle" data-bb="portal">
+            Blood Bank Portal
+        </p>
+
+        <nav class="sidebar-nav">
+
+            <a href="blood-bank-dashboard.html"
+               class="nav-link active"
+               aria-current="page"
+               data-bb="dashboard">
+                Dashboard
+            </a>
+
+            <button type="button" class="nav-link"
+                    onclick="window.location.href='blood-inventory.html'" data-bb="inventory">
+                Blood Inventory
+            </button>
+
+            <button type="button" class="nav-link"
+                    onclick="window.location.href='incoming-requests.html'" data-bb="incoming">
+                Incoming Requests
+            </button>
+
+        </nav>
+
+        <a href="../index.html" class="mr-back"
+           data-bb="back">
+            Back to Sign In
+        </a>
+
+    </aside>
+
+    <main class="mr-main">
+
+        <header class="mr-header">
+
+            <div class="mr-header-user">
+
+                <button type="button" class="menu-btn"
+                        id="menuBtn" aria-label="Open menu">
+                    ☰
+                </button>
+
+                <div>
+                    <strong id="bankName">Demo Blood Bank</strong>
+                    <p data-bb="staff">Blood Bank Staff</p>
+                </div>
+
+            </div>
+
+            <button class="mr-language" id="languageBtn"
+                    type="button">
+                العربية
+            </button>
+
+        </header>
+
+        <section class="mr-heading">
+
+            <div>
+                <h1 data-bb="dashboard">Dashboard</h1>
+                <p data-bb="subtitle">
+                    Monitor blood inventory and incoming requests
+                </p>
+            </div>
+
+            <button class="mr-primary" type="button"
+                    id="refreshBtn" data-bb="refresh">
+                Refresh
+            </button>
+
+        </section>
+
+        <div class="mr-demo" data-bb="demo">
+            Demo version - Backend not connected yet
+        </div>
+
+        <section class="bank-stats">
+
+            <article class="mr-stat">
+                <p data-bb="total">Total Blood Units</p>
+                <h2 id="totalUnits">0</h2>
+            </article>
+
+            <article class="mr-stat completed-stat">
+                <p data-bb="available">Available Units</p>
+                <h2 id="availableUnits">0</h2>
+            </article>
+
+            <article class="mr-stat accepted-stat">
+                <p data-bb="reserved">Reserved Units</p>
+                <h2 id="reservedUnits">0</h2>
+            </article>
+
+            <article class="mr-stat pending-stat">
+                <p data-bb="pending">Pending Requests</p>
+                <h2 id="pendingRequests">0</h2>
+            </article>
+
+            <article class="mr-stat">
+                <p data-bb="critical">Critical Requests</p>
+                <h2 id="criticalRequests">0</h2>
+            </article>
+
+            <article class="mr-stat pending-stat">
+                <p data-bb="lowStock">Low Stock Items</p>
+                <h2 id="lowStockCount">0</h2>
+            </article>
+
+        </section>
+
+        <section class="mr-panel bank-panel">
+
+            <div class="bank-panel-header">
+                <h2 data-bb="availability">
+                    Blood Availability
+                </h2>
+
+                <button type="button" class="mr-primary"
+                        onclick="window.location.href='blood-inventory.html'" data-bb="manageInventory">
+                    Manage Inventory
+                </button>
+            </div>
+
+            <div class="bank-blood-grid"
+                 id="bloodAvailability">
+            </div>
+
+        </section>
+
+        <section class="mr-panel bank-panel">
+
+            <div class="bank-panel-header">
+                <h2 data-bb="alerts">Stock Alerts</h2>
+            </div>
+
+            <div id="stockAlerts" class="bank-alerts"></div>
+
+        </section>
+
+        <section class="mr-panel bank-panel">
+
+            <div class="bank-panel-header">
+
+                <h2 data-bb="recent">
+                    Recent Incoming Requests
+                </h2>
+
+                <button type="button" class="mr-primary"
+                        onclick="window.location.href='incoming-requests.html'" data-bb="viewAll">
+                    View All Requests
+                </button>
+
+            </div>
+
+            <div class="bank-table-wrapper">
+
+                <table class="bank-table">
+
+                    <thead>
+                        <tr>
+                            <th data-bb="requestId">Request ID</th>
+                            <th data-bb="hospital">Hospital</th>
+                            <th data-bb="group">Blood Group</th>
+                            <th data-bb="quantity">Quantity</th>
+                            <th data-bb="priority">Priority</th>
+                            <th data-bb="status">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentRequests"></tbody>
+
+                </table>
+
+            </div>
+
+            <p id="emptyRequests" class="bank-empty"
+               data-bb="noRequests" hidden>
+                No incoming requests found
+            </p>
+
+        </section>
+
+        <p id="bankNotice" class="bank-empty"
+           role="status" hidden></p>
+
+    </main>
+
+</body>
+</html>
+
+
+

@@ -1,0 +1,238 @@
+﻿
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Inventory | Blood Bank</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/blood-inventory.css">
+
+    <script src="../js/inventory-data.js" defer></script>
+    <script src="../js/blood-inventory.js" defer></script>
+</head>
+
+<body class="inventory-page">
+
+    <aside class="inventory-sidebar" id="sidebar">
+
+        <button id="closeMenu" class="close-menu">&times;</button>
+
+        <h2>♦ Blood Bank</h2>
+
+        <p class="portal" data-t="portal">Blood Bank Portal</p>
+
+        <nav>
+            <a href="blood-bank-dashboard.html" data-t="dashboard">
+                Dashboard
+            </a>
+
+            <a href="blood-inventory.html" class="active" data-t="inventory">
+                Blood Inventory
+            </a>
+
+            <a href="incoming-requests.html" id="incomingLink" data-t="incoming">
+                Incoming Requests
+            </a>
+        </nav>
+
+        <a class="back-login" href="../index.html" data-t="back">
+            Back to Sign In
+        </a>
+
+    </aside>
+
+    <main class="inventory-main">
+
+        <header class="inventory-header">
+
+            <div>
+                <button id="openMenu" class="open-menu">☰</button>
+
+                <strong id="bankName">Demo Blood Bank 1</strong>
+
+                <p data-t="staff">Blood Bank Staff</p>
+            </div>
+
+            <button id="languageBtn" class="outline-btn">العربية</button>
+
+        </header>
+
+        <section class="inventory-heading">
+
+            <div>
+                <h1 data-t="title">Blood Inventory</h1>
+                <p data-t="subtitle">
+                    Manage blood stock and available quantities
+                </p>
+            </div>
+
+            <button id="addBtn" class="red-btn" data-t="add">
+                + Add Inventory
+            </button>
+
+        </section>
+
+        <div class="inventory-demo" data-t="demo">
+            Demo version - Backend not connected yet
+        </div>
+
+        <section class="inventory-stats">
+
+            <article class="stat total">
+                <p data-t="total">Total Blood Units</p>
+                <h2 id="totalUnits">0</h2>
+            </article>
+
+            <article class="stat available">
+                <p data-t="available">Available Units</p>
+                <h2 id="availableUnits">0</h2>
+            </article>
+
+            <article class="stat reserved">
+                <p data-t="reserved">Reserved Units</p>
+                <h2 id="reservedUnits">0</h2>
+            </article>
+
+            <article class="stat low">
+                <p data-t="low">Low Stock Items</p>
+                <h2 id="lowItems">0</h2>
+            </article>
+
+        </section>
+
+        <section class="inventory-panel">
+
+            <h3 data-t="filters">Search and Filters</h3>
+
+            <div class="inventory-filters">
+
+                <div>
+                    <label data-t="search">Search</label>
+                    <input id="searchInput" type="search"
+                           placeholder="Blood group or component">
+                </div>
+
+                <div>
+                    <label data-t="group">Blood Group</label>
+                    <select id="groupFilter"></select>
+                </div>
+
+                <div>
+                    <label data-t="status">Stock Status</label>
+                    <select id="statusFilter"></select>
+                </div>
+
+                <button id="resetBtn" class="outline-btn" data-t="reset">
+                    Reset
+                </button>
+
+            </div>
+
+        </section>
+
+        <p id="inventoryMessage" role="status"></p>
+
+        <section class="inventory-panel">
+
+            <div class="table-heading">
+                <h3 data-t="list">Inventory List</h3>
+                <span id="resultCount"></span>
+            </div>
+
+            <div class="inventory-table-wrap">
+
+                <table class="inventory-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th data-t="group">Blood Group</th>
+                            <th data-t="component">Component</th>
+                            <th data-t="totalShort">Total</th>
+                            <th data-t="reservedShort">Reserved</th>
+                            <th data-t="availableShort">Available</th>
+                            <th data-t="minimum">Minimum Stock</th>
+                            <th data-t="status">Status</th>
+                            <th data-t="actions">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="inventoryBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="inventoryDialog" class="inventory-dialog">
+
+        <div class="dialog-heading">
+            <h2 id="dialogTitle">Add Inventory</h2>
+            <button id="closeDialog" type="button">&times;</button>
+        </div>
+
+        <form id="inventoryForm">
+
+            <input type="hidden" id="editId">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="bloodGroup" data-t="group">Blood Group</label>
+                    <select id="bloodGroup" required></select>
+                </div>
+
+                <div>
+                    <label for="bloodComponent" data-t="component">Component</label>
+                    <select id="bloodComponent" required></select>
+                </div>
+
+                <div>
+                    <label for="totalQuantity" data-t="total">Total Blood Units</label>
+                    <input id="totalQuantity" type="number"
+                           min="0" step="1" required>
+                </div>
+
+                <div>
+                    <label for="reservedQuantity" data-t="reserved">Reserved Units</label>
+                    <input id="reservedQuantity" type="number"
+                           value="0" readonly>
+                </div>
+
+                <div>
+                    <label for="minimumStock" data-t="minimum">Minimum Stock</label>
+                    <input id="minimumStock" type="number"
+                           min="0" step="1" value="10" required>
+                </div>
+
+            </div>
+
+            <p id="formError" role="alert"></p>
+
+            <div class="dialog-actions">
+
+                <button type="submit" class="red-btn" data-t="save">
+                    Save Inventory
+                </button>
+
+                <button type="button" id="cancelBtn"
+                        class="outline-btn" data-t="cancel">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</body>
+</html>
+

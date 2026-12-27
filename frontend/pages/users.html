@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Users Management | Blood Bank</title>
+
+    <link rel="stylesheet" href="../css/users.css">
+
+    <script src="../js/users.js" defer></script>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <span>♦</span>
+            Blood Bank
+
+            <button id="closeMenu" class="close-menu">
+                &times;
+            </button>
+        </div>
+
+        <p class="portal" data-t="portal">Admin Portal</p>
+
+        <nav>
+            <a href="admin-dashboard.html" data-t="dashboard">
+                Dashboard
+            </a>
+
+            <a href="institutions.html" data-t="institutions">
+                Institutions
+            </a>
+
+            <a href="users.html" class="active" data-t="users">
+                Users
+            </a>
+        </nav>
+
+        <a href="../index.html" class="back-link" data-t="back">
+            Back to Sign In
+        </a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="header-profile">
+
+                <button id="openMenu" class="menu-btn">
+                    &#9776;
+                </button>
+
+                <div>
+                    <strong data-t="administrator">
+                        System Administrator
+                    </strong>
+
+                    <p data-t="portal">Admin Portal</p>
+                </div>
+
+            </div>
+
+            <button id="languageBtn" class="outline-btn">
+                العربية
+            </button>
+
+        </header>
+
+        <section class="page-heading">
+
+            <div>
+                <h1 data-t="title">Users Management</h1>
+
+                <p data-t="subtitle">
+                    Manage user accounts, roles and institutions
+                </p>
+            </div>
+
+            <button id="addUserBtn" class="primary-btn"
+                    data-t="addUser">
+                + Add User
+            </button>
+
+        </section>
+
+        <div class="demo-banner" data-t="demo">
+            Demo version - Backend not connected yet
+        </div>
+
+        <section class="statistics">
+
+            <article class="stat-card red">
+                <p data-t="totalUsers">Total Users</p>
+                <h2 id="totalUsers">0</h2>
+            </article>
+
+            <article class="stat-card blue">
+                <p data-t="admins">Administrators</p>
+                <h2 id="adminCount">0</h2>
+            </article>
+
+            <article class="stat-card red">
+                <p data-t="hospitalStaff">Hospital Staff</p>
+                <h2 id="hospitalCount">0</h2>
+            </article>
+
+            <article class="stat-card blue">
+                <p data-t="bankStaff">Blood Bank Staff</p>
+                <h2 id="bankCount">0</h2>
+            </article>
+
+            <article class="stat-card green">
+                <p data-t="activeUsers">Active Users</p>
+                <h2 id="activeCount">0</h2>
+            </article>
+
+            <article class="stat-card orange">
+                <p data-t="inactiveUsers">Inactive Users</p>
+                <h2 id="inactiveCount">0</h2>
+            </article>
+
+        </section>
+
+        <section class="panel">
+
+            <h2 data-t="filters">Search and Filters</h2>
+
+            <div class="filter-grid">
+
+                <div class="field">
+                    <label data-t="search">Search</label>
+
+                    <input type="search" id="searchInput"
+                           data-placeholder="searchPlaceholder"
+                           placeholder="Name, email or ID">
+                </div>
+
+                <div class="field">
+                    <label data-t="role">Role</label>
+
+                    <select id="roleFilter">
+                        <option value="" data-t="allRoles">
+                            All Roles
+                        </option>
+
+                        <option value="Admin" data-t="admin">
+                            Admin
+                        </option>
+
+                        <option value="Hospital_Staff"
+                                data-t="hospitalStaff">
+                            Hospital Staff
+                        </option>
+
+                        <option value="Blood_Bank_Staff"
+                                data-t="bankStaff">
+                            Blood Bank Staff
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label data-t="status">Status</label>
+
+                    <select id="statusFilter">
+                        <option value="" data-t="allStatuses">
+                            All Statuses
+                        </option>
+
+                        <option value="active" data-t="active">
+                            Active
+                        </option>
+
+                        <option value="inactive" data-t="inactive">
+                            Inactive
+                        </option>
+                    </select>
+                </div>
+
+                <button id="resetBtn" class="outline-btn"
+                        data-t="reset">
+                    Reset
+                </button>
+
+            </div>
+
+        </section>
+
+        <div id="message" class="message" role="status" hidden></div>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+
+                <h2 data-t="usersList">Users List</h2>
+
+                <span id="resultCount">Results: 0</span>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th data-t="fullName">Full Name</th>
+                            <th data-t="email">Email</th>
+                            <th data-t="role">Role</th>
+                            <th data-t="institution">Institution</th>
+                            <th data-t="status">Status</th>
+                            <th data-t="actions">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="userRows"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer data-t="footer">
+            Blood Bank Management System
+        </footer>
+
+    </main>
+
+    <!-- Add and Edit User Modal -->
+
+    <div id="userModal" class="modal-overlay" hidden>
+
+        <section class="modal" role="dialog"
+                 aria-modal="true" aria-labelledby="modalTitle">
+
+            <div class="modal-heading">
+
+                <h2 id="modalTitle">Add User</h2>
+
+                <button id="closeModal" class="modal-close"
+                        aria-label="Close">
+                    &times;
+                </button>
+
+            </div>
+
+            <form id="userForm">
+
+                <input type="hidden" id="userId">
+
+                <div class="field">
+                    <label for="fullName" data-t="fullName">
+                        Full Name
+                    </label>
+
+                    <input type="text" id="fullName"
+                           maxlength="100" required>
+                </div>
+
+                <div class="field">
+                    <label for="email" data-t="email">
+                        Email
+                    </label>
+
+                    <input type="email" id="email"
+                           maxlength="150" required>
+                </div>
+
+                <div class="field">
+                    <label for="userRole" data-t="role">
+                        Role
+                    </label>
+
+                    <select id="userRole" required>
+
+                        <option value="Admin" data-t="admin">
+                            Admin
+                        </option>
+
+                        <option value="Hospital_Staff"
+                                data-t="hospitalStaff">
+                            Hospital Staff
+                        </option>
+
+                        <option value="Blood_Bank_Staff"
+                                data-t="bankStaff">
+                            Blood Bank Staff
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="institutionSelect"
+                           data-t="institution">
+                        Institution
+                    </label>
+
+                    <select id="institutionSelect"></select>
+                </div>
+
+                <div class="field">
+                    <label for="userStatus" data-t="status">
+                        Status
+                    </label>
+
+                    <select id="userStatus">
+
+                        <option value="active" data-t="active">
+                            Active
+                        </option>
+
+                        <option value="inactive" data-t="inactive">
+                            Inactive
+                        </option>
+
+                    </select>
+                </div>
+
+                <p class="form-note" data-t="passwordNote">
+                    Account credentials will be managed by the backend.
+                </p>
+
+                <p id="formError" class="form-error" hidden></p>
+
+                <div class="modal-actions">
+
+                    <button type="button" id="cancelModal"
+                            class="outline-btn" data-t="cancel">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-btn"
+                            data-t="save">
+                        Save
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</body>
+
+</html>
