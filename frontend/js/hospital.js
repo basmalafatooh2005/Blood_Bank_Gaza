@@ -1,8 +1,11 @@
-﻿// ======================================
+// ======================================
 // Blood Bank - Hospital Dashboard
 // ======================================
 
-const demoHospitalId = 1;
+let hospitalInventory = [];
+let hospitalRequests = [];
+let hospitalStats = null;
+let hospitalLoaded = false;
 
 // Get current language
 
@@ -23,22 +26,7 @@ function getAvailableQuantity(item) {
 // Get hospital requests
 
 function getHospitalRequests() {
-
-    try {
-        const saved = sessionStorage.getItem("demoRequests");
-        const requests = saved ? JSON.parse(saved) : [];
-
-        if (Array.isArray(requests)) {
-            return requests.filter(
-                request =>
-                    String(request.hospital_id) === String(demoHospitalId)
-            );
-        }
-    } catch (error) {
-        console.warn("Could not read hospital requests.", error);
-    }
-
-    return [];
+    return hospitalRequests;
 }
 
 // ======================================
@@ -49,7 +37,7 @@ function renderStatistics() {
 
     const requests = getHospitalRequests();
 
-    const availableUnits = getLiveInventory().reduce(
+    const availableUnits = hospitalInventory.reduce(
         (total, item) => total + getAvailableQuantity(item),
         0
     );
@@ -100,7 +88,7 @@ function renderBloodAvailability() {
 
     bloodGroups.forEach(group => {
 
-        const items = getLiveInventory().filter(
+        const items = hospitalInventory.filter(
             item => item.blood_group === group
         );
 
@@ -169,14 +157,12 @@ function renderRecentRequests() {
 
     requests.forEach(request => {
 
-        const inventory = getLiveInventory().find(
+        const inventory = hospitalInventory.find(
             item =>
                 item.inventory_id === request.inventory_id
         );
 
-        const bloodGroup = inventory
-            ? inventory.blood_group
-            : "--";
+        const bloodGroup = request.blood_group || inventory?.blood_group || "--";
 
         const status = request.status.toLowerCase();
 
@@ -221,27 +207,95 @@ function renderHospitalDashboard() {
     renderRecentRequests();
 }
 
-// Initial page loading
+// Load real hospital data from Backend
+
+async function loadHospitalDashboard() {
+
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return;
+    }
+
+    const notice = document.querySelector(".demo-notice");
+
+    notice.removeAttribute("data-i18n");
+    notice.setAttribute("role", "status");
+
+    const ar = document.documentElement.lang === "ar";
+
+    notice.textContent = ar
+        ? "جاري تحميل البيانات..."
+        : "Loading data...";
+
+    try {
+
+        const user = await BB_AUTH.me();
+
+        if (user.role !== "hospital") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return;
+        }
+
+        const [stats, inventory, requests] = await Promise.all([
+            BB_API.request("/api/dashboard"),
+            BB_API.request("/api/inventory"),
+            BB_API.request("/api/requests")
+        ]);
+
+        hospitalStats = stats;
+        hospitalInventory = inventory;
+        hospitalRequests = requests;
+        hospitalLoaded = true;
+
+        const institution = document.querySelector(
+            "[data-i18n='demoHospital']"
+        );
+
+        institution.removeAttribute("data-i18n");
+        institution.textContent = user.institution_name || "";
+
+        notice.hidden = true;
+
+        renderHospitalDashboard();
+
+    } catch (error) {
+
+        hospitalLoaded = false;
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return;
+        }
+
+        notice.hidden = false;
+
+        notice.textContent = document.documentElement.lang === "ar"
+            ? "تعذر تحميل بيانات المستشفى."
+            : "Unable to load hospital data.";
+
+        console.error(error);
+    }
+}
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    renderHospitalDashboard();
+    loadHospitalDashboard();
 
-    // Update dynamic content when language changes
-
-    const languageObserver = new MutationObserver(() => {
-        renderHospitalDashboard();
+    const observer = new MutationObserver(() => {
+        if (hospitalLoaded) {
+            renderHospitalDashboard();
+        }
     });
 
-    languageObserver.observe(
-        document.documentElement,
-        {
-            attributes: true,
-            attributeFilter: ["lang"]
-        }
-    );
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["lang"]
+    });
 });
-// Mobile sidebar toggle
+
+// // Mobile sidebar toggle
 document.addEventListener("DOMContentLoaded", () => {
 
     const menuBtn = document.getElementById("menuBtn");
@@ -317,4 +371,5 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
 

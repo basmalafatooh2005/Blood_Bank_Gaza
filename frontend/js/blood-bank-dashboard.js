@@ -1,4 +1,6 @@
-﻿
+let bankReady = false;
+let bankUser = null;
+
 // =====================================
 // Blood Bank - Bank Dashboard
 // =====================================
@@ -15,10 +17,10 @@ const bankTranslations = {
         incoming: "Incoming Requests",
         back: "Back to Sign In",
         staff: "Blood Bank Staff",
-        bank: "Demo Blood Bank",
+        bank: "Blood Bank",
         subtitle: "Monitor blood inventory and incoming requests",
         refresh: "Refresh",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading blood bank data...",
         total: "Total Blood Units",
         available: "Available Units",
         reserved: "Reserved Units",
@@ -45,9 +47,9 @@ const bankTranslations = {
         noInventory: "Shared inventory data is unavailable",
         remaining: "Available units",
         minimum: "Minimum stock",
-        demoHospital: "Demo Hospital",
+        demoHospital: "Hospital",
         comingSoon: "This page is not available yet",
-        storageError: "Unable to load demo requests",
+        storageError: "Unable to load requests",
         Pending: "Pending",
         Accepted: "Accepted",
         Completed: "Completed",
@@ -66,10 +68,10 @@ const bankTranslations = {
         incoming: "الطلبات الواردة",
         back: "العودة لتسجيل الدخول",
         staff: "موظف بنك الدم",
-        bank: "بنك دم تجريبي",
+        bank: "بنك الدم",
         subtitle: "متابعة مخزون الدم والطلبات الواردة",
         refresh: "تحديث",
-        demo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        demo: "جاري تحميل بيانات بنك الدم...",
         total: "إجمالي وحدات الدم",
         available: "الوحدات المتاحة",
         reserved: "الوحدات المحجوزة",
@@ -96,9 +98,9 @@ const bankTranslations = {
         noInventory: "بيانات المخزون المشتركة غير متاحة",
         remaining: "الوحدات المتاحة",
         minimum: "الحد الأدنى للمخزون",
-        demoHospital: "مستشفى تجريبي",
+        demoHospital: "المستشفى",
         comingSoon: "هذه الصفحة غير متاحة بعد",
-        storageError: "تعذر تحميل الطلبات التجريبية",
+        storageError: "تعذر تحميل الطلبات",
         Pending: "قيد الانتظار",
         Accepted: "مقبول",
         Completed: "مكتمل",
@@ -135,98 +137,73 @@ function bankTranslate(key) {
 
 // 4. Read shared inventory
 
-function getSharedBankInventory() {
 
-    try {
-        const saved = sessionStorage.getItem("demoInventory");
-
-        if (saved !== null) {
-            const inventory = JSON.parse(saved);
-
-            if (Array.isArray(inventory)) {
-                return inventory;
-            }
-        }
-    } catch (error) {
-        console.warn("Could not read saved inventory.", error);
-    }
-
-
-    if (
-        typeof searchInventory !== "undefined" &&
-        Array.isArray(searchInventory)
-    ) {
-        return searchInventory;
-    }
-
-    return [];
-}
 
 
 // 5. Read demo requests
 
-function getSavedBankRequests() {
 
-    try {
-
-        const saved = sessionStorage.getItem("demoRequests");
-
-        const requests = saved ? JSON.parse(saved) : [];
-
-        if (!Array.isArray(requests)) {
-            throw new Error("Invalid requests");
-        }
-
-        return requests;
-
-    } catch (error) {
-
-        showBankNotice("storageError");
-
-        return [];
-    }
-}
 
 
 // 6. Load bank data
 
-function loadBankData() {
+async function loadBankData() {
 
-    const inventory = getSharedBankInventory();
-    const requests = getSavedBankRequests();
-
-    const savedId =
-        sessionStorage.getItem("demoBloodBankId");
-
-    currentBankId = savedId ||
-        requests.find(r => r.blood_bank_id != null)
-            ?.blood_bank_id ||
-        inventory[0]?.institution_id ||
-        null;
-
-    if (currentBankId !== null) {
-
-        sessionStorage.setItem(
-            "demoBloodBankId",
-            String(currentBankId)
-        );
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return false;
     }
 
-    bankInventory = inventory.filter(item =>
+    const banner = document.querySelector(".mr-demo");
 
-        currentBankId !== null &&
-        String(item.institution_id) ===
-        String(currentBankId)
+    banner.removeAttribute("data-bb");
 
-    );
+    try {
 
-    bankRequests = requests.filter(request =>
+        bankUser = await BB_AUTH.me();
 
-        currentBankId !== null &&
-        String(request.blood_bank_id) ===
-        String(currentBankId)
+        if (bankUser.role !== "blood_bank") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
 
-    );
+        currentBankId = bankUser.institution_id;
+
+        const results = await Promise.all([
+            BB_API.request("/api/inventory?institution_id=" + currentBankId),
+            BB_API.request("/api/requests")
+        ]);
+
+        bankInventory = results[0];
+        bankRequests = results[1];
+
+        bankReady = true;
+        banner.hidden = true;
+
+        applyBankLanguage();
+
+        return true;
+
+    } catch (error) {
+
+        bankReady = false;
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
+
+        banner.hidden = false;
+        banner.textContent = bankLanguage === "ar"
+            ? "تعذر تحميل بيانات بنك الدم."
+            : "Unable to load blood bank data.";
+
+        console.error(error);
+
+        return false;
+    }
 }
 
 
@@ -248,7 +225,7 @@ function isBankLowStock(item) {
 
     const minimum = Number(item.minimum_stock ?? 5);
 
-    return bankAvailable(item) <= minimum;
+    return bankAvailable(item) < minimum;
 }
 
 
@@ -256,41 +233,15 @@ function isBankLowStock(item) {
 
 function getBankInstitutionName(id, fallback) {
 
-    const institutions =
-        typeof mockInstitutions !== "undefined" &&
-        Array.isArray(mockInstitutions)
-            ? mockInstitutions
-            : [];
-
-    const institution = institutions.find(item =>
-
-        String(item.institution_id) === String(id)
-
-    );
-
-    if (!institution) {
-
-        const bank = getSharedBankInventory().find(item =>
-            String(item.institution_id) === String(id)
-        );
-
-        if (bank) {
-            return bankLanguage === "ar"
-                ? bank.bank_ar
-                : bank.bank_en;
-        }
-
-        return fallback;
+    if (String(id) === String(currentBankId)) {
+        return bankUser?.institution_name || fallback;
     }
 
-    return (
-        bankLanguage === "ar"
-            ? institution.name_ar
-            : institution.name_en
-    ) ||
-        institution.name ||
-        institution.institution_name ||
-        fallback;
+    const request = bankRequests.find(item =>
+        String(item.hospital_id) === String(id)
+    );
+
+    return request?.hospital_name || fallback;
 }
 
 
@@ -580,6 +531,8 @@ function renderBankRequests() {
 // 15. Render dashboard
 
 function renderBankDashboard() {
+    if (!bankReady) return;
+    if (!bankReady) return;
 
     renderBankStatistics();
     renderBankAvailability();
@@ -712,7 +665,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
-            loadBankData();
+            if (!(await loadBankData())) throw new Error("Refresh failed");
             renderBankDashboard();
 
             btn.textContent = bankLanguage === "ar"
@@ -756,6 +709,8 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 });
+
+
 
 
 

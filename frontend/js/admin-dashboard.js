@@ -1,3 +1,4 @@
+let adminReady = false;
 
 // ======================================
 // Blood Bank - Admin Dashboard
@@ -21,7 +22,7 @@ const adminText = {
         subtitle: "Monitor institutions, inventory and requests",
         refresh: "Refresh Data",
         updated: "Updated",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading server data...",
 
         hospitals: "Hospitals",
         bloodBanks: "Blood Banks",
@@ -76,8 +77,8 @@ const adminText = {
         minimum: "Minimum stock",
         noRequests: "No requests found",
         noAlerts: "No low stock alerts",
-        demoHospital: "Demo Hospital",
-        demoBank: "Demo Blood Bank",
+        demoHospital: "Hospital",
+        demoBank: "Blood Bank",
         unknown: "Unknown",
         coming: "This page is not available yet."
 
@@ -96,7 +97,7 @@ const adminText = {
         subtitle: "متابعة المؤسسات والمخزون والطلبات",
         refresh: "تحديث البيانات",
         updated: "تم التحديث",
-        demo: "نسخة تجريبية - لم يتم ربط الخادم بعد",
+        demo: "جاري تحميل بيانات الخادم...",
 
         hospitals: "المستشفيات",
         bloodBanks: "بنوك الدم",
@@ -151,8 +152,8 @@ const adminText = {
         minimum: "الحد الأدنى للمخزون",
         noRequests: "لا توجد طلبات",
         noAlerts: "لا توجد تنبيهات انخفاض المخزون",
-        demoHospital: "مستشفى تجريبي",
-        demoBank: "بنك دم تجريبي",
+        demoHospital: "المستشفى",
+        demoBank: "بنك الدم",
         unknown: "غير معروف",
         coming: "هذه الصفحة غير متاحة بعد."
 
@@ -184,190 +185,84 @@ let adminInstitutions = [];
 let adminUsers = [];
 
 
-function adReadStorage(key, fallback = []) {
 
-    try {
-
-        const saved = sessionStorage.getItem(key);
-
-        if (saved !== null) {
-
-            const data = JSON.parse(saved);
-
-            if (Array.isArray(data)) {
-                return data;
-            }
-
-        }
-
-    } catch (error) {
-
-        console.warn("Storage error:", key, error);
-
-    }
-
-    return fallback;
-
-}
 
 
 // 4. Demo Institutions
 
-const defaultAdminInstitutions = [
 
-    {
-        institution_id: 1,
-        name: "Demo Hospital 1",
-        name_ar: "مستشفى تجريبي 1",
-        institution_type: "Hospital",
-        location: "Gaza",
-        is_active: true
-    },
-
-    {
-        institution_id: 11,
-        name: "Demo Blood Bank 1",
-        name_ar: "بنك دم تجريبي 1",
-        institution_type: "Blood_Bank",
-        location: "Gaza",
-        is_active: true
-    },
-
-    {
-        institution_id: 12,
-        name: "Demo Blood Bank 2",
-        name_ar: "بنك دم تجريبي 2",
-        institution_type: "Blood_Bank",
-        location: "Khan Younis",
-        is_active: true
-    },
-
-    {
-        institution_id: 13,
-        name: "Demo Blood Bank 3",
-        name_ar: "بنك دم تجريبي 3",
-        institution_type: "Blood_Bank",
-        location: "Deir Al-Balah",
-        is_active: true
-    },
-
-    {
-        institution_id: 14,
-        name: "Demo Blood Bank 4",
-        name_ar: "بنك دم تجريبي 4",
-        institution_type: "Blood_Bank",
-        location: "North Gaza",
-        is_active: true
-    },
-
-    {
-        institution_id: 15,
-        name: "Demo Blood Bank 5",
-        name_ar: "بنك دم تجريبي 5",
-        institution_type: "Blood_Bank",
-        location: "Rafah",
-        is_active: true
-    }
-
-];
 
 
 // 5. Demo Users
 
-const defaultAdminUsers = [
 
-    {
-        user_id: 1,
-        institution_id: null,
-        full_name: "Demo Administrator",
-        email: "admin@example.com",
-        role: "Admin",
-        is_active: true
-    },
-
-    {
-        user_id: 2,
-        institution_id: 1,
-        full_name: "Demo Hospital Staff",
-        email: "hospital@example.com",
-        role: "Hospital_Staff",
-        is_active: true
-    },
-
-    ...defaultAdminInstitutions
-        .filter(item =>
-            item.institution_type === "Blood_Bank"
-        )
-        .map((item, index) => ({
-
-            user_id: index + 3,
-            institution_id: item.institution_id,
-            full_name: `Demo Bank Staff ${index + 1}`,
-            email: `bank${index + 1}@example.com`,
-            role: "Blood_Bank_Staff",
-            is_active: true
-
-        }))
-
-];
 
 
 // 6. Initialize Shared Demo Records
 
-function adInitializeRecords(key, records) {
 
-    try {
-
-        if (sessionStorage.getItem(key) === null) {
-
-            sessionStorage.setItem(
-                key,
-                JSON.stringify(records)
-            );
-
-        }
-
-    } catch (error) {
-
-        console.warn("Initialization error:", error);
-
-    }
-
-}
 
 
 // 7. Load Data
 
-function loadAdminData() {
+async function loadAdminData() {
 
-    adminInventory =
-        typeof getLiveInventory === "function"
-            ? getLiveInventory()
-            : adReadStorage("demoInventory");
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return false;
+    }
 
-    adminRequests =
-        adReadStorage("demoRequests");
+    const banner = document.querySelector(".demo-banner");
 
-    adInitializeRecords(
-        "demoInstitutions",
-        defaultAdminInstitutions
-    );
+    banner.removeAttribute("data-ad");
 
-    adInitializeRecords(
-        "demoUsers",
-        defaultAdminUsers
-    );
+    try {
 
-    adminInstitutions = adReadStorage(
-        "demoInstitutions",
-        defaultAdminInstitutions
-    );
+        const user = await BB_AUTH.me();
 
-    adminUsers = adReadStorage(
-        "demoUsers",
-        defaultAdminUsers
-    );
+        if (user.role !== "admin") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
 
+        const results = await Promise.all([
+            BB_API.request("/api/inventory"),
+            BB_API.request("/api/requests"),
+            BB_API.request("/api/institutions"),
+            BB_API.request("/api/users")
+        ]);
+
+        adminInventory = results[0];
+        adminRequests = results[1];
+        adminInstitutions = results[2];
+        adminUsers = results[3];
+
+        adminReady = true;
+        banner.hidden = true;
+
+        applyAdminLanguage();
+
+        return true;
+
+    } catch (error) {
+
+        adminReady = false;
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
+
+        banner.hidden = false;
+        banner.textContent = adminLanguage === "ar"
+            ? "تعذر تحميل بيانات النظام."
+            : "Unable to load system data.";
+
+        console.error(error);
+        return false;
+    }
 }
 
 
@@ -445,11 +340,11 @@ function adBadgeClass(value) {
 function renderAdminStatistics() {
 
     const hospitals = adminInstitutions.filter(
-        item => item.institution_type === "Hospital"
+        item => item.institution_type === "hospital"
     );
 
     const banks = adminInstitutions.filter(
-        item => item.institution_type === "Blood_Bank"
+        item => item.institution_type === "blood_bank"
     );
 
     const available = adminInventory.reduce(
@@ -783,6 +678,7 @@ function renderRecentAdminRequests() {
 // 14. Render Dashboard
 
 function renderAdminDashboard() {
+    if (!adminReady) return;
 
     renderAdminStatistics();
     renderBloodChart();
@@ -851,26 +747,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Refresh
 
-    adElement("refreshBtn")
-        .addEventListener("click", () => {
+    adElement("refreshBtn").addEventListener("click", async () => {
 
-            loadAdminData();
+    const button = adElement("refreshBtn");
+    button.disabled = true;
 
-            renderAdminDashboard();
+    try {
 
-            const button = adElement("refreshBtn");
+        const success = await loadAdminData();
 
-            button.textContent =
-                "✓ " + adTranslate("updated");
+        button.textContent = success
+            ? adTranslate("updated")
+            : "Error";
 
-            setTimeout(() => {
+    } finally {
 
-                button.textContent =
-                    adTranslate("refresh");
-
-            }, 800);
-
-        });
+        setTimeout(() => {
+            button.textContent = adTranslate("refresh");
+            button.disabled = false;
+        }, 800);
+    }
+});
 
 
     // Mobile sidebar
@@ -962,3 +859,4 @@ window.addEventListener("pageshow", event => {
     }
 
 });
+

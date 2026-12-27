@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
@@ -13,8 +13,11 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/dashboard.css">
 
-    <script src="../js/inventory-data.js" defer></script>
-    <script src="../js/blood-search.js" defer></script>
+    
+    <script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/auth.js" defer></script>
+<script src="../js/blood-search.js" defer></script>
 </head>
 
 <body class="dashboard-page blood-search-page">
@@ -102,7 +105,7 @@
             <div class="institution-info">
 
                 <strong data-search-i18n="hospital">
-                    مستشفى تجريبي
+                    المستشفى
                 </strong>
 
                 <p data-search-i18n="hospitalStaff">
@@ -137,7 +140,7 @@
             <!-- Demo Notice -->
             <div class="search-demo-notice"
                  data-search-i18n="demo">
-                نسخة تجريبية - لم يتم الربط بالخادم بعد
+                جاري تحميل بيانات الخادم...
             </div>
 
             <!-- Search Filters -->
@@ -199,7 +202,7 @@
                                     الدم الكامل
                                 </option>
 
-                                <option value="Red Blood Cells"
+                                <option value="Red Cells"
                                         data-search-i18n="redCells">
                                     كريات الدم الحمراء
                                 </option>
@@ -311,6 +314,7 @@
 </body>
 
 </html>
+
 
 
 

@@ -1,3 +1,4 @@
+let usersReady = false;
 
 // ======================================
 // 1. Translations
@@ -15,7 +16,7 @@ const userText = {
 
         title: "Users Management",
         subtitle: "Manage user accounts, roles and institutions",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading server data...",
 
         addUser: "+ Add User",
         editUser: "Edit User",
@@ -72,7 +73,7 @@ const userText = {
         storageError: "Unable to save the changes.",
         noResults: "No users found.",
         initialize:
-            "Open Admin Dashboard first to initialize demo data.",
+            "Unable to load user data from the server.",
 
         footer: "Blood Bank Management System"
     },
@@ -87,7 +88,7 @@ const userText = {
 
         title: "إدارة المستخدمين",
         subtitle: "إدارة حسابات المستخدمين والصلاحيات والمؤسسات",
-        demo: "نسخة تجريبية - لم يتم الربط مع الخادم بعد",
+        demo: "جاري تحميل بيانات الخادم...",
 
         addUser: "+ إضافة مستخدم",
         editUser: "تعديل المستخدم",
@@ -144,7 +145,7 @@ const userText = {
         storageError: "تعذر حفظ التغييرات.",
         noResults: "لا يوجد مستخدمون مطابقون.",
         initialize:
-            "افتح لوحة تحكم مدير النظام أولًا لتهيئة البيانات التجريبية.",
+            "تعذر تحميل بيانات المستخدمين من الخادم.",
 
         footer: "نظام إدارة بنوك الدم"
     }
@@ -177,56 +178,57 @@ function ut(key) {
 // 3. Shared Demo Storage
 // ======================================
 
-function readUserStorage(key) {
 
-    try {
 
-        const data = JSON.parse(
-            sessionStorage.getItem(key) || "[]"
-        );
+async function loadUserData() {
 
-        return Array.isArray(data) ? data : [];
-
-    } catch (error) {
-
-        console.error("Unable to read demo data:", key);
-
-        return [];
-
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return false;
     }
 
-}
-
-function loadUserData() {
-
-    users = readUserStorage("demoUsers");
-
-    institutions = readUserStorage("demoInstitutions");
-
-}
-
-function saveUsers(updatedUsers) {
-
     try {
 
-        sessionStorage.setItem(
-            "demoUsers",
-            JSON.stringify(updatedUsers)
-        );
+        const user = await BB_AUTH.me();
 
-        users = updatedUsers;
+        if (user.role !== "admin") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
+
+        const results = await Promise.all([
+            BB_API.request("/api/users"),
+            BB_API.request("/api/institutions")
+        ]);
+
+        users = results[0];
+        institutions = results[1];
+
+        usersReady = true;
+
+        document.querySelector(".demo-banner").hidden = true;
+
+        applyUserLanguage();
 
         return true;
 
     } catch (error) {
 
+        usersReady = false;
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+        }
+
         showMessage("storageError", "error");
 
         return false;
-
     }
-
 }
+
+
 
 
 // ======================================
@@ -502,6 +504,7 @@ function createActionButton(text, action, id, extraClass = "") {
 }
 
 function renderUsers() {
+    if (!usersReady) return;
 
     const filteredUsers = getFilteredUsers();
 
@@ -598,6 +601,7 @@ function renderUsers() {
 }
 
 function renderUserPage() {
+    if (!usersReady) return;
 
     renderUserStatistics();
 
@@ -709,21 +713,12 @@ function clearFormError() {
 // ======================================
 
 function openUserModal(id = null) {
-
-    loadUserData();
-
-    if (!sessionStorage.getItem("demoUsers") ||
-        !sessionStorage.getItem("demoInstitutions")) {
-
-        showMessage("initialize", "error");
-
-        return;
-
-    }
-
+    if (!usersReady) return;
     editingUserId = id;
 
     $("userForm").reset();
+    $("email").readOnly = id !== null;
+    $("userPassword").required = id === null;
 
     clearFormError();
 
@@ -802,23 +797,13 @@ function hasActiveAdmin(records) {
 
 }
 
-function getStoredRole(role, existingUser = null) {
+function getStoredRole(role) {
 
-    // Preserve the existing role format used by demo data.
-
-    if (existingUser &&
-        normalizeRole(existingUser.role) === role) {
-
-        return existingUser.role;
-
-    }
-
-    const matchingUser = users.find(user =>
-        normalizeRole(user.role) === role
-    );
-
-    return matchingUser ? matchingUser.role : role;
-
+    return {
+        Admin: "admin",
+        Hospital_Staff: "hospital",
+        Blood_Bank_Staff: "blood_bank"
+    }[role];
 }
 
 
@@ -826,160 +811,100 @@ function getStoredRole(role, existingUser = null) {
 // 12. Add and Update User
 // ======================================
 
-function submitUserForm(event) {
+async function submitUserForm(event) {
 
     event.preventDefault();
 
+    if (!usersReady) return;
+
     clearFormError();
 
-    loadUserData();
+    const id = editingUserId;
+    const role = getStoredRole($("userRole").value);
+    const password = $("userPassword").value;
 
-    const fullName = $("fullName").value.trim();
-
-    const email = $("email").value
-        .trim()
-        .toLowerCase();
-
-    const role = $("userRole").value;
-
-    const institutionId = $("institutionSelect").value;
-
-    const active = $("userStatus").value === "active";
-
-    if (!fullName || !email || !role) {
-
-        showFormError("requiredFields");
-
-        return;
-
-    }
-
-    const duplicate = users.some(user =>
-
-        String(user.email || "").toLowerCase() === email &&
-
-        String(user.user_id) !== String(editingUserId)
-
-    );
-
-    if (duplicate) {
-
-        showFormError("duplicateEmail");
-
-        return;
-
-    }
-
-    if (role !== "Admin") {
-
-        const institution = getInstitution(institutionId);
-
-        if (!institution ||
-            !institutionMatchesRole(institution, role) ||
-            (active && !isActive(institution))) {
-
-            showFormError("invalidInstitution");
-
-            return;
-
-        }
-
-    }
-
-    const existingUser = users.find(user =>
-        String(user.user_id) === String(editingUserId)
-    );
-
-    if (editingUserId !== null && !existingUser) {
-
-        showFormError("storageError");
-
-        return;
-
-    }
-
-    const userRecord = {
-
-        ...(existingUser || {}),
-
-        user_id: existingUser
-            ? existingUser.user_id
-            : Math.max(
-                0,
-                ...users.map(user => Number(user.user_id) || 0)
-            ) + 1,
-
-        full_name: fullName,
-
-        email: email,
-
-        role: getStoredRole(role, existingUser),
-
-        institution_id: role === "Admin"
+    const body = {
+        full_name: $("fullName").value.trim(),
+        role: role,
+        institution_id: role === "admin"
             ? null
-            : getInstitution(institutionId).institution_id,
-
-        is_active: active
-
+            : Number($("institutionSelect").value),
+        is_active: $("userStatus").value === "active"
     };
 
-    if (existingUser &&
-        fullName !== existingUser.full_name) {
+    if (!role || !body.full_name ||
+        (role !== "admin" && !body.institution_id)) {
 
-        userRecord.full_name_ar = fullName;
-
-        if ("name" in existingUser) {
-            userRecord.name = fullName;
-        }
-
+        showFormError("requiredFields");
+        return;
     }
 
-    let updatedUsers;
+    if (id === null && !password) {
+        showFormError("requiredFields");
+        return;
+    }
 
-    if (editingUserId === null) {
+    if (password && (password.length < 6 ||
+        new TextEncoder().encode(password).length > 72)) {
 
-        updatedUsers = [...users, userRecord];
+        showFormError("invalidPassword");
+        return;
+    }
 
-    } else {
+    if (password) body.password = password;
 
-        updatedUsers = users.map(user =>
+    if (id === null) {
+        body.email = $("email").value.trim().toLowerCase();
+    }
 
-            String(user.user_id) === String(editingUserId)
+    if (id !== null) {
 
-                ? userRecord
-
-                : user
-
+        const prospective = users.map(item =>
+            String(item.user_id) === String(id)
+                ? { ...item, ...body }
+                : item
         );
 
+        if (!hasActiveAdmin(prospective)) {
+            showFormError("lastAdmin");
+            return;
+        }
     }
 
-    if (hasActiveAdmin(users) &&
-        !hasActiveAdmin(updatedUsers)) {
+    const button = $("userForm").querySelector('button[type="submit"]');
 
-        showFormError("lastAdmin");
+    if (button) button.disabled = true;
 
-        return;
+    try {
 
+        await BB_API.request(
+            id === null ? "/api/users" : "/api/users/" + id,
+            {
+                method: id === null ? "POST" : "PUT",
+                body: body
+            }
+        );
+
+        $("userPassword").value = "";
+
+        closeUserModal();
+
+        if (await loadUserData()) {
+            showMessage(id === null ? "added" : "updated");
+        }
+
+    } catch (error) {
+
+        showFormError(
+            error.status === 409 && id === null
+                ? "duplicateEmail"
+                : "storageError"
+        );
+
+    } finally {
+
+        if (button) button.disabled = false;
     }
-
-    const messageKey =
-        editingUserId === null ? "added" : "updated";
-
-    if (!saveUsers(updatedUsers)) {
-
-        showFormError("storageError");
-
-        return;
-
-    }
-
-    closeUserModal();
-
-    renderUserPage();
-
-    showMessage(messageKey);
-
 }
 
 
@@ -987,9 +912,9 @@ function submitUserForm(event) {
 // 13. Activate and Deactivate Users
 // ======================================
 
-function toggleUserStatus(id) {
+async function toggleUserStatus(id) {
 
-    loadUserData();
+    if (!usersReady) return;
 
     const user = users.find(item =>
         String(item.user_id) === String(id)
@@ -997,66 +922,36 @@ function toggleUserStatus(id) {
 
     if (!user) return;
 
-    const newStatus = !isActive(user);
+    const active = !isActive(user);
 
-    const role = normalizeRole(user.role);
+    const prospective = users.map(item =>
+        String(item.user_id) === String(id)
+            ? { ...item, is_active: active }
+            : item
+    );
 
-    if (newStatus && role !== "Admin") {
+    if (!hasActiveAdmin(prospective)) {
+        showMessage("lastAdmin", "error");
+        return;
+    }
 
-        const institution =
-            getInstitution(user.institution_id);
+    if (!confirm(ut(active ? "confirmActivate" : "confirmDeactivate"))) return;
 
-        if (!institution ||
-            !isActive(institution) ||
-            !institutionMatchesRole(institution, role)) {
+    try {
 
-            showMessage("invalidInstitution", "error");
+        await BB_API.request("/api/users/" + id, {
+            method: "PUT",
+            body: { is_active: active }
+        });
 
-            return;
-
+        if (await loadUserData()) {
+            showMessage(active ? "activated" : "deactivated");
         }
 
+    } catch (error) {
+
+        showMessage("storageError", "error");
     }
-
-    const updatedUsers = users.map(item =>
-
-        String(item.user_id) === String(id)
-
-            ? { ...item, is_active: newStatus }
-
-            : item
-
-    );
-
-    if (hasActiveAdmin(users) &&
-        !hasActiveAdmin(updatedUsers)) {
-
-        showMessage("lastAdmin", "error");
-
-        return;
-
-    }
-
-    const confirmation = window.confirm(
-
-        newStatus
-            ? ut("confirmActivate")
-            : ut("confirmDeactivate")
-
-    );
-
-    if (!confirmation) return;
-
-    if (saveUsers(updatedUsers)) {
-
-        renderUserPage();
-
-        showMessage(
-            newStatus ? "activated" : "deactivated"
-        );
-
-    }
-
 }
 
 
@@ -1287,12 +1182,11 @@ function initializeUserEvents() {
 loadUserData();
 
 initializeUserEvents();
+    userText.ar.password = "كلمة المرور";
+    userText.en.password = "Password";
+    userText.ar.invalidPassword = "كلمة المرور يجب أن تكون من 6 أحرف على الأقل ولا تتجاوز 72 بايت.";
+    userText.en.invalidPassword = "Password must have at least 6 characters and at most 72 bytes.";
 
 applyUserLanguage();
 
-if (!sessionStorage.getItem("demoUsers") ||
-    !sessionStorage.getItem("demoInstitutions")) {
 
-    showMessage("initialize", "error");
-
-}

@@ -12,7 +12,7 @@ const irText = {
         subtitle: "Manage incoming hospital blood requests",
         refresh: "Refresh",
         refreshed: "Updated",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading incoming requests...",
         total: "Total Requests",
         pending: "Pending",
         accepted: "Accepted",
@@ -66,7 +66,7 @@ const irText = {
         subtitle: "إدارة طلبات الدم الواردة من المستشفيات",
         refresh: "تحديث",
         refreshed: "تم التحديث",
-        demo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        demo: "جاري تحميل الطلبات الواردة...",
         total: "إجمالي الطلبات",
         pending: "قيد الانتظار",
         accepted: "مقبولة",
@@ -115,7 +115,10 @@ let irLanguage =
     localStorage.getItem("language") === "en" ? "en" : "ar";
 
 // Match the existing Blood Inventory demo account
-const irBankId = 11;
+let irBankId = null;
+let irUser = null;
+let irReady = false;
+let irUpdating = false;
 
 let irRequests = [];
 let irInventory = [];
@@ -126,35 +129,50 @@ function irT(key) {
     return irText[irLanguage][key] || key;
 }
 
-function irRead(key, fallback = []) {
 
-    const saved = sessionStorage.getItem(key);
 
-    if (saved === null) {
-        return JSON.parse(JSON.stringify(fallback));
+async function irLoadData() {
+
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return;
     }
 
-    const parsed = JSON.parse(saved);
+    try {
 
-    if (!Array.isArray(parsed)) {
-        throw new Error("Invalid storage data");
+        irUser = await BB_AUTH.me();
+
+        if (irUser.role !== "blood_bank") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return;
+        }
+
+        irBankId = irUser.institution_id;
+
+        const results = await Promise.all([
+            BB_API.request("/api/requests"),
+            BB_API.request("/api/inventory?institution_id=" + irBankId)
+        ]);
+
+        irRequests = results[0];
+        irInventory = results[1];
+
+        irReady = true;
+
+        document.querySelector(".ir-demo").hidden = true;
+
+    } catch (error) {
+
+        irReady = false;
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+        }
+
+        throw error;
     }
-
-    return parsed;
-}
-
-function irLoadData() {
-
-    const initialInventory =
-        typeof searchInventory !== "undefined"
-            ? searchInventory
-            : [];
-
-    irInventory = irRead("demoInventory", initialInventory);
-
-    irRequests = irRead("demoRequests").filter(request =>
-        Number(request.blood_bank_id) === irBankId
-    );
 }
 
 function irFindInventory(request) {
@@ -166,18 +184,14 @@ function irFindInventory(request) {
 }
 
 function irHospitalName(request) {
-
-    return irLanguage === "ar"
-        ? request.hospital_ar || "مستشفى تجريبي " + request.hospital_id
-        : request.hospital_en || request.hospital_name ||
-          "Demo Hospital " + request.hospital_id;
+    return request.hospital_name || "-";
 }
 
 function irComponent(value) {
 
     const components = {
         "Whole Blood": "wholeBlood",
-        "Red Blood Cells": "redCells",
+        "Red Cells": "redCells",
         "RBC": "redCells",
         "Plasma": "plasma",
         "Platelets": "platelets"
@@ -255,6 +269,7 @@ function irActionButton(container, request, action) {
 }
 
 function irRender() {
+    if (!irReady) return;
 
     irStatistics();
 
@@ -370,145 +385,36 @@ function irRender() {
     });
 }
 
-function irUpdateRequest(id, action) {
+async function irUpdateRequest(id, action) {
+
+    if (!irReady || irUpdating) return;
+
+    const transitions = {
+        accept: "Accepted",
+        reject: "Rejected",
+        complete: "Completed",
+        cancel: "Cancelled"
+    };
+
+    const status = transitions[action];
+
+    if (!status) return;
+
+    if (!window.confirm(irT("confirm"))) return;
+
+    irUpdating = true;
 
     try {
 
-        irLoadData();
-
-        const allRequests = irRead("demoRequests");
-
-        const request = allRequests.find(r =>
-            String(r.request_id) === String(id)
-            && Number(r.blood_bank_id) === irBankId
+        await BB_API.request(
+            "/api/requests/" + id + "/status",
+            {
+                method: "PATCH",
+                body: { status: status }
+            }
         );
 
-        if (!request) {
-            irMessage("invalid", "error");
-            return;
-        }
-
-        const transitions = {
-            accept: ["Pending", "Accepted"],
-            reject: ["Pending", "Rejected"],
-            complete: ["Accepted", "Completed"],
-            cancel: ["Accepted", "Cancelled"]
-        };
-
-        const transition = transitions[action];
-
-        if (!transition || request.status !== transition[0]) {
-            irMessage("invalid", "error");
-            return;
-        }
-
-        const item = irFindInventory(request);
-
-        const quantity = Number(request.requested_quantity);
-
-        if (!Number.isInteger(quantity) || quantity <= 0) {
-            irMessage("invalid", "error");
-            return;
-        }
-
-        if (action !== "reject" && !item) {
-            irMessage("missing", "error");
-            return;
-        }
-
-        if (action !== "reject") {
-
-            const total = Number(item.total_quantity);
-
-            const reserved = Number(item.reserved_quantity);
-
-            if (
-                !Number.isInteger(total) ||
-                !Number.isInteger(reserved) ||
-                reserved < 0 ||
-                total < reserved
-            ) {
-                irMessage("invalid", "error");
-                return;
-            }
-
-            if (action === "accept") {
-
-                if (total - reserved < quantity) {
-                    irMessage("insufficient", "error");
-                    return;
-                }
-
-                item.reserved_quantity = reserved + quantity;
-
-            } else {
-
-                if (reserved < quantity) {
-                    irMessage("invalid", "error");
-                    return;
-                }
-
-                item.reserved_quantity = reserved - quantity;
-
-                if (action === "complete") {
-                    item.total_quantity = total - quantity;
-                }
-            }
-        }
-
-        if (!window.confirm(irT("confirm"))) {
-            irLoadData();
-            return;
-        }
-
-        request.status = transition[1];
-
-        request.updated_at = new Date().toISOString();
-
-        if (item && action !== "reject") {
-            item.last_updated = request.updated_at;
-        }
-
-        const previousInventory =
-            sessionStorage.getItem("demoInventory");
-
-        const previousRequests =
-            sessionStorage.getItem("demoRequests");
-
-        try {
-
-            sessionStorage.setItem(
-                "demoInventory",
-                JSON.stringify(irInventory)
-            );
-
-            sessionStorage.setItem(
-                "demoRequests",
-                JSON.stringify(allRequests)
-            );
-
-        } catch (storageError) {
-
-            if (previousInventory === null) {
-                sessionStorage.removeItem("demoInventory");
-            } else {
-                sessionStorage.setItem(
-                    "demoInventory", previousInventory
-                );
-            }
-
-            if (previousRequests === null) {
-                sessionStorage.removeItem("demoRequests");
-            } else {
-                sessionStorage.setItem(
-                    "demoRequests", previousRequests
-                );
-            }
-
-            throw storageError;
-        }
-
-        irLoadData();
+        await irLoadData();
 
         irRender();
 
@@ -516,9 +422,13 @@ function irUpdateRequest(id, action) {
 
     } catch (error) {
 
+        irMessage("error", "error");
+
         console.error(error);
 
-        irMessage("error", "error");
+    } finally {
+
+        irUpdating = false;
     }
 }
 
@@ -539,10 +449,7 @@ function irApplyLanguage() {
     irGet("languageBtn").textContent =
         irLanguage === "ar" ? "English" : "العربية";
 
-    irGet("bankName").textContent =
-        irLanguage === "ar"
-            ? "بنك الدم التجريبي 1"
-            : "Demo Blood Bank 1";
+    irGet("bankName").textContent = irUser?.institution_name || "-";
 
     irGet("searchInput").placeholder = irT("placeholder");
 
@@ -552,11 +459,11 @@ function irApplyLanguage() {
     irRender();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
     try {
 
-        irLoadData();
+        await irLoadData();
 
         irApplyLanguage();
 
@@ -591,11 +498,11 @@ document.addEventListener("DOMContentLoaded", () => {
         irRender();
     });
 
-    irGet("refreshBtn").addEventListener("click", () => {
+    irGet("refreshBtn").addEventListener("click", async () => {
 
         try {
 
-            irLoadData();
+            await irLoadData();
 
             irRender();
 
@@ -649,7 +556,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-window.addEventListener("pageshow", event => {
+window.addEventListener("pageshow", async event => {
 
     if (event.persisted) {
 
@@ -658,7 +565,7 @@ window.addEventListener("pageshow", event => {
 
         try {
 
-            irLoadData();
+            await irLoadData();
 
             irApplyLanguage();
 

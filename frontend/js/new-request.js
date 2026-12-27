@@ -1,4 +1,6 @@
-﻿// Blood Bank - New Request Page
+let liveRequestInventory = [];
+let requestReady = false;
+// Blood Bank - New Request Page
 
 const requestText = {
     ar: {
@@ -10,10 +12,10 @@ const requestText = {
         myRequests: "طلباتي",
         notifications: "الإشعارات",
         backToLogin: "العودة لتسجيل الدخول",
-        hospital: "مستشفى تجريبي",
+        hospital: "المستشفى",
         hospitalStaff: "موظف المستشفى",
         requestSubtitle: "إرسال طلب للحصول على وحدات الدم",
-        requestDemo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        requestDemo: "جاري تحميل بيانات الخادم...",
         requestDetails: "تفاصيل طلب الدم",
         selectInventory: "اختيار مخزون الدم",
         bloodBank: "بنك الدم",
@@ -29,10 +31,10 @@ const requestText = {
         cancel: "إلغاء",
         selectOption: "اختر مخزون الدم",
         units: "وحدة",
-        success: "تم حفظ طلب الدم التجريبي بنجاح",
+        success: "تم إرسال طلب الدم بنجاح",
         invalidQuantity: "الكمية المطلوبة غير صحيحة أو تتجاوز المخزون المتاح",
         selectError: "يرجى اختيار مخزون الدم",
-        storageError: "تعذر حفظ الطلب التجريبي",
+        storageError: "تعذر إرسال طلب الدم",
         unavailable: "هذه الصفحة غير متاحة بعد"
     },
 
@@ -45,10 +47,10 @@ const requestText = {
         myRequests: "My Requests",
         notifications: "Notifications",
         backToLogin: "Back to Sign In",
-        hospital: "Demo Hospital",
+        hospital: "Hospital",
         hospitalStaff: "Hospital Staff",
         requestSubtitle: "Submit a request for blood units",
-        requestDemo: "Demo version - Backend not connected yet",
+        requestDemo: "Loading server data...",
         requestDetails: "Blood Request Details",
         selectInventory: "Select Blood Inventory",
         bloodBank: "Blood Bank",
@@ -64,10 +66,10 @@ const requestText = {
         cancel: "Cancel",
         selectOption: "Select blood inventory",
         units: "Units",
-        success: "Demo blood request saved successfully",
+        success: "Blood request submitted successfully",
         invalidQuantity: "Invalid quantity or insufficient stock",
         selectError: "Please select blood inventory",
-        storageError: "Unable to save demo request",
+        storageError: "Unable to submit blood request",
         unavailable: "This page is not available yet"
     }
 };
@@ -76,7 +78,7 @@ let requestLanguage = localStorage.getItem("language") === "en" ? "en" : "ar";
 
 const requestComponents = {
     "Whole Blood": "الدم الكامل",
-    "Red Blood Cells": "كريات الدم الحمراء",
+    "Red Cells": "كريات الدم الحمراء",
     "RBC": "كريات الدم الحمراء",
     "Plasma": "البلازما",
     "Platelets": "الصفائح الدموية"
@@ -95,9 +97,7 @@ function requestAvailable(item) {
 
 // Get blood bank name
 function requestBankName(item) {
-    return requestLanguage === "ar"
-        ? item.bank_ar
-        : item.bank_en;
+    return item.institution_name;
 }
 
 // Translate blood component
@@ -124,7 +124,7 @@ function populateRequestInventory(selectedId = "") {
 
     select.add(placeholder);
 
-    getLiveInventory().forEach(item => {
+    liveRequestInventory.forEach(item => {
 
         const available = requestAvailable(item);
 
@@ -153,7 +153,7 @@ function updateRequestDetails() {
     const selectedId =
         document.getElementById("inventorySelect").value;
 
-    const item = getLiveInventory().find(
+    const item = liveRequestInventory.find(
         inventory =>
             String(inventory.inventory_id) === selectedId
     );
@@ -239,10 +239,14 @@ function applyRequestLanguage() {
         .textContent = "";
 }
 
-// Save demo request
-function submitDemoRequest(event) {
+// Send a blood request to the backend
+let requestSubmitting = false;
+
+async function submitBloodRequest(event) {
 
     event.preventDefault();
+
+    if (!requestReady || requestSubmitting) return;
 
     const selectedId =
         document.getElementById("inventorySelect").value;
@@ -255,7 +259,7 @@ function submitDemoRequest(event) {
     const priority =
         document.getElementById("priority").value;
 
-    const item = getLiveInventory().find(
+    const item = liveRequestInventory.find(
         inventory =>
             String(inventory.inventory_id) === selectedId
     );
@@ -284,29 +288,19 @@ function submitDemoRequest(event) {
         return;
     }
 
+    requestSubmitting = true;
+    const submit = document.querySelector("#requestForm button[type='submit']");
+    submit.disabled = true;
     try {
 
-        const savedRequests = JSON.parse(
-            sessionStorage.getItem("demoRequests") || "[]"
-        );
-
-        const request = {
-            request_id: Date.now(),
-            hospital_id: 1,
-            blood_bank_id: item.institution_id,
-            inventory_id: item.inventory_id,
-            requested_quantity: quantity,
-            priority: priority,
-            status: "Pending",
-            created_at: new Date().toISOString()
-        };
-
-        savedRequests.push(request);
-
-        sessionStorage.setItem(
-            "demoRequests",
-            JSON.stringify(savedRequests)
-        );
+        await BB_API.request("/api/requests", {
+            method: "POST",
+            body: {
+                inventory_id: Number(selectedId),
+                requested_quantity: quantity,
+                priority: priority
+            }
+        });
 
         showRequestMessage(
             requestTranslate("success"),
@@ -324,6 +318,9 @@ function submitDemoRequest(event) {
             requestTranslate("storageError"),
             "error"
         );
+    } finally {
+        requestSubmitting = false;
+        submit.disabled = !requestReady;
     }
 }
 
@@ -399,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("requestForm")
         .addEventListener(
             "submit",
-            submitDemoRequest
+            submitBloodRequest
         );
 
     // Pages not implemented yet
@@ -428,7 +425,64 @@ document.addEventListener("DOMContentLoaded", () => {
 
     applyRequestLanguage();
 
-    populateRequestInventory(inventoryId);
+    loadRequestInventory(inventoryId);
 
 });
 
+
+async function loadRequestInventory(inventoryId) {
+
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return;
+    }
+
+    const banner = document.querySelector(".demo-banner");
+    const button = document.querySelector("#requestForm button[type='submit']");
+
+    banner.removeAttribute("data-i18n");
+
+    button.disabled = true;
+
+    banner.textContent = requestLanguage === "ar"
+        ? "جاري تحميل المخزون..."
+        : "Loading inventory...";
+
+    try {
+
+        const user = await BB_AUTH.me();
+
+        if (user.role !== "hospital") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return;
+        }
+
+        liveRequestInventory = await BB_API.request("/api/inventory");
+
+        requestText.ar.hospital = user.institution_name;
+        requestText.en.hospital = user.institution_name;
+
+        requestReady = true;
+
+        applyRequestLanguage();
+        populateRequestInventory(inventoryId);
+
+        button.disabled = false;
+        banner.hidden = true;
+
+    } catch (error) {
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return;
+        }
+
+        banner.textContent = requestLanguage === "ar"
+            ? "تعذر تحميل المخزون."
+            : "Unable to load inventory.";
+
+        console.error(error);
+    }
+}

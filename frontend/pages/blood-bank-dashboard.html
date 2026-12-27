@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -11,9 +11,12 @@
     <link rel="stylesheet" href="../css/my-requests.css">
     <link rel="stylesheet" href="../css/blood-bank-dashboard.css">
 
-    <script src="../js/mock-data.js" defer></script>
-    <script src="../js/inventory-data.js" defer></script>
-    <script src="../js/blood-bank-dashboard.js" defer></script>
+    
+    
+    <script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/auth.js" defer></script>
+<script src="../js/blood-bank-dashboard.js" defer></script>
 </head>
 
 <body class="dashboard-page my-requests-page bank-page">
@@ -77,7 +80,7 @@
                 </button>
 
                 <div>
-                    <strong id="bankName">Demo Blood Bank</strong>
+                    <strong id="bankName">Blood Bank</strong>
                     <p data-bb="staff">Blood Bank Staff</p>
                 </div>
 
@@ -107,7 +110,7 @@
         </section>
 
         <div class="mr-demo" data-bb="demo">
-            Demo version - Backend not connected yet
+            Loading server data...
         </div>
 
         <section class="bank-stats">
@@ -223,6 +226,7 @@
 
 </body>
 </html>
+
 
 
 

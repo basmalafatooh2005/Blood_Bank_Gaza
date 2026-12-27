@@ -1,4 +1,4 @@
-﻿
+
 // =====================================
 // Blood Bank - My Requests
 // =====================================
@@ -16,12 +16,12 @@ const mrTranslations = {
         myRequests: "طلباتي",
         notifications: "الإشعارات",
         backToLogin: "العودة لتسجيل الدخول",
-        hospital: "مستشفى تجريبي",
+        hospital: "المستشفى",
         hospitalStaff: "موظف المستشفى",
 
         subtitle: "متابعة وإدارة طلبات الدم الخاصة بالمستشفى",
         addRequest: "+ طلب جديد",
-        demo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        demo: "جاري تحميل الطلبات من الخادم...",
 
         total: "إجمالي الطلبات",
         pending: "قيد الانتظار",
@@ -59,7 +59,7 @@ const mrTranslations = {
         confirmCancel: "هل أنت متأكد من إلغاء هذا الطلب؟",
         cancelSuccess: "تم إلغاء الطلب بنجاح.",
         cancelError: "تعذر إلغاء الطلب.",
-        storageError: "تعذر قراءة أو حفظ البيانات التجريبية.",
+        storageError: "تعذر تحميل البيانات من الخادم.",
         comingSoon: "هذه الصفحة قيد التطوير"
     },
 
@@ -72,12 +72,12 @@ const mrTranslations = {
         myRequests: "My Requests",
         notifications: "Notifications",
         backToLogin: "Back to Sign In",
-        hospital: "Demo Hospital",
+        hospital: "Hospital",
         hospitalStaff: "Hospital Staff",
 
         subtitle: "Monitor and manage hospital blood requests",
         addRequest: "+ New Request",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading requests from server...",
 
         total: "Total Requests",
         pending: "Pending",
@@ -115,7 +115,7 @@ const mrTranslations = {
         confirmCancel: "Are you sure you want to cancel this request?",
         cancelSuccess: "Request cancelled successfully.",
         cancelError: "Unable to cancel this request.",
-        storageError: "Unable to read or save demo data.",
+        storageError: "Unable to load data from the server.",
         comingSoon: "This page is under development"
     }
 };
@@ -130,7 +130,7 @@ let mrLanguage =
 
 let mrRequests = [];
 
-const DEMO_HOSPITAL_ID = 1;
+let mrReady = false;
 
 
 // 3. Translation function
@@ -144,26 +144,45 @@ function mrTranslate(key) {
 
 // 4. Load demo requests
 
-function loadRequests() {
+async function loadRequests() {
+
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return false;
+    }
 
     try {
 
-        const saved =
-            sessionStorage.getItem("demoRequests");
+        const user = await BB_AUTH.me();
 
-        const records = saved ? JSON.parse(saved) : [];
-
-        if (!Array.isArray(records)) {
-            throw new Error("Invalid requests data");
+        if (user.role !== "hospital") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
         }
 
-        mrRequests = records;
+        mrRequests = await BB_API.request("/api/requests");
+
+        mrTranslations.ar.hospital = user.institution_name;
+        mrTranslations.en.hospital = user.institution_name;
+
+        mrReady = true;
+
+        document.querySelector(".mr-demo").hidden = true;
+
+        applyRequestListLanguage();
 
         return true;
 
     } catch (error) {
 
-        mrRequests = [];
+        mrReady = false;
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
 
         showNotice("storageError", true);
 
@@ -175,56 +194,29 @@ function loadRequests() {
 // 5. Hospital requests
 
 function getHospitalRequests() {
-
-    return mrRequests.filter(request =>
-
-        Number(request.hospital_id) === DEMO_HOSPITAL_ID
-
-    );
+    return mrRequests;
 }
 
 
 // 6. Get inventory details
 
-function getRequestInventory(request) {
 
-    return searchInventory.find(item =>
-
-        String(item.inventory_id) ===
-        String(request.inventory_id)
-
-    );
-}
 
 
 function getRequestBankName(request) {
-
-    const item = getRequestInventory(request);
-
-    if (!item) {
-
-        return mrTranslate("bloodBank") +
-               " #" + request.blood_bank_id;
-    }
-
-    return mrLanguage === "ar"
-        ? item.bank_ar
-        : item.bank_en;
+    return request.blood_bank_name || "-";
 }
 
 
 function getRequestBloodGroup(request) {
-
-    const item = getRequestInventory(request);
-
-    return item ? item.blood_group : "—";
-
+    return request.blood_group || "-";
 }
 
 
 // 7. Statistics
 
 function updateRequestStatistics() {
+    if (!mrReady) return;
 
     const requests = getHospitalRequests();
 
@@ -267,6 +259,7 @@ function formatRequestDate(value) {
 // 9. Filter requests
 
 function filterRequests() {
+    if (!mrReady) return;
 
     const search =
         document.getElementById("searchInput")
@@ -437,66 +430,34 @@ function showNotice(key, isError = false) {
 
 // 13. Cancel request
 
-function cancelRequest(requestId) {
+async function cancelRequest(requestId) {
 
-    if (!loadRequests()) {
-        return;
-    }
+    if (!mrReady) return;
 
     const request = mrRequests.find(item =>
-
-        String(item.request_id) === String(requestId) &&
-
-        Number(item.hospital_id) === DEMO_HOSPITAL_ID
-
+        String(item.request_id) === String(requestId)
     );
 
-    if (!request || request.status !== "Pending") {
+    if (!request || request.status !== "Pending") return;
 
-        showNotice("cancelError", true);
-
-        return;
-    }
-
-    const confirmed =
-        window.confirm(mrTranslate("confirmCancel"));
-
-    if (!confirmed) {
-        return;
-    }
-
-    const updatedRequests = mrRequests.map(item => {
-
-        if (item === request) {
-
-            return {
-                ...item,
-                status: "Cancelled",
-                updated_at: new Date().toISOString()
-            };
-        }
-
-        return item;
-    });
+    if (!window.confirm(mrTranslate("confirmCancel"))) return;
 
     try {
 
-        sessionStorage.setItem(
-            "demoRequests",
-            JSON.stringify(updatedRequests)
+        await BB_API.request(
+            "/api/requests/" + requestId + "/status",
+            {
+                method: "PATCH",
+                body: { status: "Cancelled" }
+            }
         );
 
-        mrRequests = updatedRequests;
-
-        updateRequestStatistics();
-
-        filterRequests();
-
-        showNotice("cancelSuccess");
+        if (await loadRequests()) {
+            showNotice("cancelSuccess");
+        }
 
     } catch (error) {
-
-        showNotice("storageError", true);
+        showNotice("cancelError", true);
     }
 }
 
@@ -590,13 +551,8 @@ function initializeRequestSidebar() {
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    const loaded = loadRequests();
-
     applyRequestListLanguage();
-
-    if (!loaded) {
-        showNotice("storageError", true);
-    }
+    loadRequests();
 
     initializeRequestSidebar();
 
@@ -642,4 +598,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 });
+
 

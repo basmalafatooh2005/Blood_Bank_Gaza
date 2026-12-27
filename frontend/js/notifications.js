@@ -16,11 +16,11 @@ const notificationTranslations = {
         myRequests: "طلباتي",
         notifications: "الإشعارات",
         backToLogin: "العودة لتسجيل الدخول",
-        hospital: "مستشفى تجريبي",
+        hospital: "المستشفى",
         hospitalStaff: "موظف المستشفى",
 
         subtitle: "تابع آخر التحديثات المتعلقة بطلبات الدم",
-        demo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        demo: "جاري تحميل الإشعارات من الخادم...",
 
         total: "إجمالي الإشعارات",
         unread: "غير مقروءة",
@@ -63,11 +63,11 @@ const notificationTranslations = {
         myRequests: "My Requests",
         notifications: "Notifications",
         backToLogin: "Back to Sign In",
-        hospital: "Demo Hospital",
+        hospital: "Hospital",
         hospitalStaff: "Hospital Staff",
 
         subtitle: "Stay updated on your blood requests",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading notifications from server...",
 
         total: "Total Notifications",
         unread: "Unread",
@@ -112,9 +112,9 @@ let notificationLanguage =
 
 let notifications = [];
 
-const NOTIFICATION_HOSPITAL_ID = 1;
+let notificationsReady = false;
 
-const notificationStorageKey = "demoNotifications";
+
 
 const notificationTypes = {
 
@@ -156,124 +156,55 @@ function notificationTranslate(key) {
 
 // 4. Read saved arrays
 
-function readNotificationArray(key) {
 
-    const saved = sessionStorage.getItem(key);
-
-    const data = saved ? JSON.parse(saved) : [];
-
-    if (!Array.isArray(data)) {
-        throw new Error("Invalid stored data");
-    }
-
-    return data;
-}
 
 
 // 5. Save notifications
 
-function saveNotifications(data) {
+
+
+
+// 6. Generate notifications from demo requests
+
+async function synchronizeNotifications() {
+
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return false;
+    }
 
     try {
 
-        sessionStorage.setItem(
-            notificationStorageKey,
-            JSON.stringify(data)
-        );
+        const user = await BB_AUTH.me();
 
-        notifications = data;
+        if (user.role !== "hospital") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
+
+        notifications = await BB_API.request("/api/alerts");
+
+        notificationsReady = true;
+
+        notificationTranslations.ar.hospital = user.institution_name;
+        notificationTranslations.en.hospital = user.institution_name;
+
+        document.querySelector(".mr-demo").hidden = true;
+
+        applyNotificationLanguage();
 
         return true;
 
     } catch (error) {
 
-        showNotificationNotice("storageError", true);
+        notificationsReady = false;
 
-        return false;
-    }
-}
-
-
-// 6. Generate notifications from demo requests
-
-function synchronizeNotifications() {
-
-    try {
-
-        const requests = readNotificationArray("demoRequests");
-
-        const savedNotifications =
-            readNotificationArray(notificationStorageKey);
-
-        const updated = savedNotifications.filter(item =>
-            Number(item.hospital_id) === NOTIFICATION_HOSPITAL_ID
-        );
-
-        function addNotification(request, status, date) {
-
-            if (!notificationTypes[status]) {
-                return;
-            }
-
-            const id = String(request.request_id) + "-" + status;
-
-            const exists = updated.some(item =>
-                item.alert_id === id
-            );
-
-            if (exists) {
-                return;
-            }
-
-            updated.push({
-
-                alert_id: id,
-
-                hospital_id: NOTIFICATION_HOSPITAL_ID,
-
-                request_id: request.request_id,
-
-                status: status,
-
-                is_read: false,
-
-                created_at: date || new Date().toISOString()
-
-            });
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
         }
-
-        requests.forEach(request => {
-
-            if (
-                Number(request.hospital_id) !==
-                NOTIFICATION_HOSPITAL_ID
-            ) {
-                return;
-            }
-
-            // Every request starts as Pending
-
-            addNotification(
-                request,
-                "Pending",
-                request.created_at
-            );
-
-            // Add notification for current status
-
-            if (request.status !== "Pending") {
-
-                addNotification(
-                    request,
-                    request.status,
-                    request.updated_at || request.created_at
-                );
-            }
-        });
-
-        return saveNotifications(updated);
-
-    } catch (error) {
 
         showNotificationNotice("storageError", true);
 
@@ -335,11 +266,10 @@ function formatNotificationDate(value) {
 
 function createNotificationCard(notification) {
 
-    const type = notificationTypes[notification.status];
-
-    if (!type) {
-        return null;
-    }
+    const type = {
+        key: "pending",
+        icon: "!"
+    };
 
     const card = document.createElement("article");
 
@@ -375,7 +305,7 @@ function createNotificationCard(notification) {
     const title = document.createElement("h3");
 
     title.textContent =
-        notificationTranslate(type.key + "Title");
+        notificationLanguage === "ar" ? "تنبيه من النظام" : "System Alert";
 
     titleRow.appendChild(title);
 
@@ -397,15 +327,7 @@ function createNotificationCard(notification) {
 
     const message = document.createElement("p");
 
-    message.textContent =
-
-        notificationTranslate(type.key + "Message") +
-
-        " " +
-
-        notificationTranslate("requestId") +
-
-        ": #" + notification.request_id;
+    message.textContent = notification.message || "";
 
     content.appendChild(message);
 
@@ -468,6 +390,7 @@ function createNotificationCard(notification) {
 // 10. Render notifications
 
 function renderNotifications() {
+    if (!notificationsReady) return;
 
     const filter =
         document.getElementById("notificationFilter").value;
@@ -521,47 +444,49 @@ function renderNotifications() {
 
 // 11. Mark one notification as read
 
-function markNotificationAsRead(id) {
+async function markNotificationAsRead(id) {
 
-    const updated = notifications.map(item => {
+    try {
 
-        if (item.alert_id === id) {
+        await BB_API.request("/api/alerts/" + id + "/read", {
+            method: "PATCH"
+        });
 
-            return {
-                ...item,
-                is_read: true
-            };
+        if (await synchronizeNotifications()) {
+            showNotificationNotice("markedSuccess");
         }
 
-        return item;
-    });
-
-    if (saveNotifications(updated)) {
-
-        renderNotifications();
-
-        showNotificationNotice("markedSuccess");
+    } catch (error) {
+        showNotificationNotice("storageError", true);
     }
 }
 
 
 // 12. Mark all notifications as read
 
-function markAllNotificationsAsRead() {
+async function markAllNotificationsAsRead() {
 
-    const updated = notifications.map(item => ({
+    if (!notificationsReady) return;
 
-        ...item,
+    try {
 
-        is_read: true
+        for (const item of notifications.filter(n => !n.is_read)) {
 
-    }));
+            await BB_API.request(
+                "/api/alerts/" + item.alert_id + "/read",
+                { method: "PATCH" }
+            );
+        }
 
-    if (saveNotifications(updated)) {
+        if (await synchronizeNotifications()) {
+            showNotificationNotice("allMarkedSuccess");
+        }
 
-        renderNotifications();
+    } catch (error) {
 
-        showNotificationNotice("allMarkedSuccess");
+        await synchronizeNotifications();
+        showNotificationNotice("storageError", true);
+
     }
 }
 
@@ -693,3 +618,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 });
+

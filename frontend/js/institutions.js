@@ -16,7 +16,7 @@ const institutionText = {
         add: "+ Add Institution",
         addTitle: "Add Institution",
         editTitle: "Edit Institution",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading server data...",
         total: "Total Institutions",
         hospitals: "Hospitals",
         banks: "Blood Banks",
@@ -27,7 +27,7 @@ const institutionText = {
         searchPlaceholder: "Name, ID or location",
         type: "Institution Type",
         allTypes: "All Types",
-        hospital: "Hospital",
+        hospital: "hospital",
         bank: "Blood Bank",
         status: "Status",
         allStatuses: "All Statuses",
@@ -36,7 +36,7 @@ const institutionText = {
         reset: "Reset",
         list: "Institutions List",
         name: "Institution Name",
-        nameEn: "English Name",
+        nameEn: "Institution Name",
         nameAr: "Arabic Name",
         location: "Location",
         phone: "Phone",
@@ -73,7 +73,7 @@ const institutionText = {
         add: "+ إضافة مؤسسة",
         addTitle: "إضافة مؤسسة",
         editTitle: "تعديل المؤسسة",
-        demo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        demo: "جاري تحميل بيانات الخادم...",
         total: "إجمالي المؤسسات",
         hospitals: "المستشفيات",
         banks: "بنوك الدم",
@@ -93,7 +93,7 @@ const institutionText = {
         reset: "إعادة تعيين",
         list: "قائمة المؤسسات",
         name: "اسم المؤسسة",
-        nameEn: "الاسم بالإنجليزية",
+        nameEn: "اسم المؤسسة",
         nameAr: "الاسم بالعربية",
         location: "الموقع",
         phone: "رقم الهاتف",
@@ -125,7 +125,7 @@ const institutionText = {
 // 2. Shared Settings
 // ======================================
 
-const institutionStorageKey = "demoInstitutions";
+let institutionsReady = false;
 
 let institutionLanguage =
     localStorage.getItem("language") === "en" ? "en" : "ar";
@@ -145,99 +145,57 @@ function tr(key) {
 // 3. Default Demo Institutions
 // ======================================
 
-const defaultInstitutions = [
 
-    {
-        institution_id: 1,
-        name: "Demo Hospital 1",
-        name_ar: "المستشفى التجريبي 1",
-        institution_type: "Hospital",
-        location: "Gaza",
-        phone: "",
-        is_active: true
-    },
-
-    ...["Gaza", "Khan Younis", "Deir Al-Balah",
-        "North Gaza", "Rafah"].map((location, index) => ({
-
-        institution_id: 11 + index,
-        name: `Demo Blood Bank ${index + 1}`,
-        name_ar: `بنك الدم التجريبي ${index + 1}`,
-        institution_type: "Blood_Bank",
-        location: location,
-        phone: "",
-        is_active: true
-
-    }))
-
-];
 
 
 // ======================================
 // 4. Storage
 // ======================================
 
-function loadInstitutions() {
+async function loadInstitutions() {
 
-    try {
-
-        const saved =
-            sessionStorage.getItem(institutionStorageKey);
-
-        if (saved !== null) {
-
-            const records = JSON.parse(saved);
-
-            if (Array.isArray(records)) {
-
-                institutions = records;
-                return;
-
-            }
-
-        }
-
-        institutions = defaultInstitutions.map(item => ({
-            ...item
-        }));
-
-        saveInstitutions(institutions);
-
-    } catch (error) {
-
-        institutions = defaultInstitutions.map(item => ({
-            ...item
-        }));
-
-        showMessage("storageError", "error");
-
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return false;
     }
 
-}
-
-
-function saveInstitutions(records) {
-
     try {
 
-        sessionStorage.setItem(
-            institutionStorageKey,
-            JSON.stringify(records)
-        );
+        const user = await BB_AUTH.me();
 
-        institutions = records;
+        if (user.role !== "admin") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
+
+        institutions = await BB_API.request("/api/institutions");
+
+        institutionsReady = true;
+
+        document.querySelector(".demo-banner").hidden = true;
+
+        applyLanguage();
 
         return true;
 
     } catch (error) {
 
+        institutionsReady = false;
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+        }
+
         showMessage("storageError", "error");
 
         return false;
-
     }
-
 }
+
+
+
 
 
 // ======================================
@@ -315,12 +273,12 @@ function renderStatistics() {
 
     el("hospitalCount").textContent =
         institutions.filter(item =>
-            item.institution_type === "Hospital"
+            item.institution_type === "hospital"
         ).length;
 
     el("bankCount").textContent =
         institutions.filter(item =>
-            item.institution_type === "Blood_Bank"
+            item.institution_type === "blood_bank"
         ).length;
 
     el("activeCount").textContent =
@@ -396,6 +354,7 @@ function addCell(row, value) {
 
 
 function renderInstitutions() {
+    if (!institutionsReady) return;
 
     const records = getFilteredInstitutions();
 
@@ -431,7 +390,7 @@ function renderInstitutions() {
 
         addCell(
             row,
-            tr(item.institution_type === "Hospital"
+            tr(item.institution_type === "hospital"
                 ? "hospital" : "bank")
         );
 
@@ -499,6 +458,7 @@ function renderInstitutions() {
 
 
 function renderPage() {
+    if (!institutionsReady) return;
 
     renderStatistics();
 
@@ -512,6 +472,7 @@ function renderPage() {
 // ======================================
 
 function openAddDialog() {
+    if (!institutionsReady) return;
 
     el("institutionForm").reset();
 
@@ -533,8 +494,7 @@ function openAddDialog() {
 // ======================================
 
 function openEditDialog(id) {
-
-    loadInstitutions();
+    if (!institutionsReady) return;
 
     const item = institutions.find(record =>
 
@@ -548,7 +508,7 @@ function openEditDialog(id) {
 
     el("nameEn").value = item.name || "";
 
-    el("nameAr").value = item.name_ar || "";
+    
 
     el("institutionType").value = item.institution_type;
 
@@ -576,130 +536,63 @@ function openEditDialog(id) {
 // 11. Save Institution
 // ======================================
 
-function handleInstitutionSubmit(event) {
+async function handleInstitutionSubmit(event) {
 
     event.preventDefault();
 
-    loadInstitutions();
+    if (!institutionsReady) return;
 
     const id = el("institutionId").value;
 
-    const name = el("nameEn").value.trim();
+    const body = {
+        name: el("nameEn").value.trim(),
+        institution_type: el("institutionType").value,
+        location: el("institutionLocation").value.trim(),
+        phone: el("institutionPhone").value.trim() || null,
+        is_active: el("institutionStatus").value === "active"
+    };
 
-    const nameAr = el("nameAr").value.trim();
-
-    const location =
-        el("institutionLocation").value.trim();
-
-    const phone =
-        el("institutionPhone").value.trim();
-
-    if (!name || !nameAr || !location) {
-
+    if (!body.name || !body.location) {
         showFormError("required");
-
         return;
-
-    }
-
-    const duplicate = institutions.some(item =>
-
-        String(item.institution_id) !== String(id) &&
-
-        (
-            String(item.name || "").toLowerCase() ===
-                name.toLowerCase() ||
-
-            String(item.name_ar || "").trim() === nameAr
-        )
-
-    );
-
-    if (duplicate) {
-
-        showFormError("duplicate");
-
-        return;
-
     }
 
     const existing = institutions.find(item =>
-
-        String(item.institution_id) === String(id)
-
+        String(item.institution_id) === id
     );
 
-    const record = {
-
-        ...(existing || {}),
-
-        institution_id: existing
-            ? existing.institution_id
-            : Math.max(
-                0,
-                ...institutions.map(item =>
-                    Number(item.institution_id) || 0
-                )
-            ) + 1,
-
-        name: name,
-
-        name_ar: nameAr,
-
-        institution_type: existing
-            ? existing.institution_type
-            : el("institutionType").value,
-
-        location: location,
-
-        phone: phone,
-
-        is_active:
-            el("institutionStatus").value === "active"
-
-    };
-
-    if (existing &&
-        isActive(existing) !== record.is_active) {
-
-        const confirmed = confirm(
-
-            tr(record.is_active
-                ? "confirmEnable"
-                : "confirmDisable")
-
-        );
-
-        if (!confirmed) return;
-
+    if (existing && isActive(existing) !== body.is_active) {
+        if (!confirm(tr(body.is_active ? "confirmEnable" : "confirmDisable"))) return;
     }
 
-    const updatedRecords = existing
+    const button = el("institutionForm").querySelector('button[type="submit"]');
 
-        ? institutions.map(item =>
+    if (button) button.disabled = true;
 
-            String(item.institution_id) === String(id)
-                ? record
-                : item
+    try {
 
-        )
+        await BB_API.request(
+            id ? "/api/institutions/" + id : "/api/institutions",
+            {
+                method: id ? "PUT" : "POST",
+                body: body
+            }
+        );
 
-        : [...institutions, record];
+        el("institutionDialog").close();
 
-    if (!saveInstitutions(updatedRecords)) {
+        if (await loadInstitutions()) {
+            showMessage(id ? "updated" : "added");
+        }
+
+    } catch (error) {
 
         showFormError("storageError");
 
-        return;
+    } finally {
 
+        if (button) button.disabled = false;
     }
-
-    el("institutionDialog").close();
-
-    renderPage();
-
-    showMessage(existing ? "updated" : "added");
-
 }
 
 
@@ -707,44 +600,38 @@ function handleInstitutionSubmit(event) {
 // 12. Activate / Deactivate
 // ======================================
 
-function toggleInstitution(id) {
+async function toggleInstitution(id) {
 
-    loadInstitutions();
+    if (!institutionsReady) return;
 
     const item = institutions.find(record =>
-
         String(record.institution_id) === String(id)
-
     );
 
     if (!item) return;
 
-    const newStatus = !isActive(item);
+    const active = !isActive(item);
 
-    const confirmed = confirm(
+    if (!confirm(tr(active ? "confirmEnable" : "confirmDisable"))) return;
 
-        tr(newStatus ? "confirmEnable" : "confirmDisable")
+    try {
 
-    );
+        await BB_API.request(
+            "/api/institutions/" + id,
+            {
+                method: "PUT",
+                body: { is_active: active }
+            }
+        );
 
-    if (!confirmed) return;
+        if (await loadInstitutions()) {
+            showMessage(active ? "activated" : "deactivated");
+        }
 
-    const updatedRecords = institutions.map(record =>
+    } catch (error) {
 
-        String(record.institution_id) === String(id)
-
-            ? { ...record, is_active: newStatus }
-
-            : record
-
-    );
-
-    if (!saveInstitutions(updatedRecords)) return;
-
-    renderPage();
-
-    showMessage(newStatus ? "activated" : "deactivated");
-
+        showMessage("storageError", "error");
+    }
 }
 
 
@@ -886,16 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Temporary link until Users Management is created.
 
-    const usersLink =
-        document.querySelector('a[href="users.html"]');
-
-    usersLink.addEventListener("click", event => {
-
-        event.preventDefault();
-
-        alert(tr("usersComing"));
-
-    });
+    
 
 });
 

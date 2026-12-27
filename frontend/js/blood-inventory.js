@@ -1,4 +1,4 @@
-﻿
+
 const inventoryText = {
 
     en: {
@@ -14,7 +14,7 @@ const inventoryText = {
         edit: "Edit",
         delete: "Delete",
         editTitle: "Edit Inventory",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading inventory...",
         total: "Total Blood Units",
         available: "Available Units",
         reserved: "Reserved Units",
@@ -68,7 +68,7 @@ const inventoryText = {
         edit: "تعديل",
         delete: "حذف",
         editTitle: "تعديل المخزون",
-        demo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        demo: "جاري تحميل المخزون...",
         total: "إجمالي وحدات الدم",
         available: "الوحدات المتاحة",
         reserved: "الوحدات المحجوزة",
@@ -110,9 +110,11 @@ const inventoryText = {
     }
 };
 
-const bankId = 11;
+let bankId = null;
+let inventoryUser = null;
+let inventoryReady = false;
 
-const inventoryStorageKey = "demoInventory";
+
 
 const bloodGroups = [
     "A+", "A-", "B+", "B-",
@@ -121,7 +123,7 @@ const bloodGroups = [
 
 const bloodComponents = {
     "Whole Blood": "whole",
-    "Red Blood Cells": "rbc",
+    "Red Cells": "rbc",
     "Plasma": "plasma",
     "Platelets": "platelets"
 };
@@ -136,49 +138,53 @@ function t(key) {
     return inventoryText[inventoryLanguage][key] || key;
 }
 
-function loadInventory() {
+async function loadInventory() {
 
-    try {
-
-        const saved = sessionStorage.getItem(inventoryStorageKey);
-
-        if (saved) {
-
-            const parsed = JSON.parse(saved);
-
-            if (Array.isArray(parsed)) {
-                inventoryData = parsed;
-                return;
-            }
-        }
-
-    } catch (error) {
-        console.error(error);
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return false;
     }
 
-    inventoryData = searchInventory.map(item => ({ ...item }));
-}
-
-function saveInventory(nextData) {
-
     try {
 
-        sessionStorage.setItem(
-            inventoryStorageKey,
-            JSON.stringify(nextData)
+        inventoryUser = await BB_AUTH.me();
+
+        if (inventoryUser.role !== "blood_bank") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
+
+        bankId = inventoryUser.institution_id;
+
+        inventoryData = await BB_API.request(
+            "/api/inventory?institution_id=" + bankId
         );
 
-        inventoryData = nextData;
+        inventoryReady = true;
+
+        document.querySelector(".inventory-demo").hidden = true;
+
+        applyLanguage();
 
         return true;
 
     } catch (error) {
 
-        showMessage(t("storageError"), true);
+        inventoryReady = false;
 
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return false;
+        }
+
+        showMessage(t("storageError"), true);
         return false;
     }
 }
+
+
 
 function bankInventory() {
 
@@ -291,6 +297,7 @@ function addCell(row, value, className = "") {
 }
 
 function renderInventory() {
+    if (!inventoryReady) return;
 
     const query = $("searchInput").value.trim().toLowerCase();
 
@@ -391,6 +398,7 @@ function renderInventory() {
 }
 
 function renderAll() {
+    if (!inventoryReady) return;
 
     renderStats();
 
@@ -406,6 +414,9 @@ function showMessage(message, error = false) {
 }
 
 function openAdd() {
+    if (!inventoryReady) return;
+    $("bloodGroup").disabled = false;
+    $("bloodComponent").disabled = false;
 
     $("inventoryForm").reset();
 
@@ -423,6 +434,9 @@ function openAdd() {
 }
 
 function openEdit(id) {
+    if (!inventoryReady) return;
+    $("bloodGroup").disabled = true;
+    $("bloodComponent").disabled = true;
 
     const item = bankInventory().find(item =>
         String(item.inventory_id) === String(id)
@@ -444,162 +458,99 @@ function openEdit(id) {
     $("inventoryDialog").showModal();
 }
 
-function submitInventory(event) {
+async function submitInventory(event) {
 
     event.preventDefault();
 
+    if (!inventoryReady) return;
+
     const id = $("editId").value;
+
+    const total = Number($("totalQuantity").value);
+    const minimum = Number($("minimumStock").value);
 
     const existing = bankInventory().find(item =>
         String(item.inventory_id) === id
     );
 
-    const group = $("bloodGroup").value;
-
-    const component = $("bloodComponent").value;
-
-    const total = Number($("totalQuantity").value);
-
-    const reserved = existing
-        ? Number(existing.reserved_quantity)
-        : 0;
-
-    const minimum = Number($("minimumStock").value);
-
-    if (
-        !Number.isInteger(total) ||
+    if (!Number.isInteger(total) ||
         !Number.isInteger(minimum) ||
-        total < reserved ||
-        minimum < 0
-    ) {
+        total < Number(existing?.reserved_quantity || 0) ||
+        minimum < 0) {
 
         $("formError").textContent = t("invalid");
-
         return;
     }
 
-    const duplicate = bankInventory().some(item =>
-        String(item.inventory_id) !== id &&
-        item.blood_group === group &&
-        item.blood_component === component
-    );
-
-    if (duplicate) {
-
-        $("formError").textContent = t("duplicate");
-
-        return;
-    }
-
-    if (existing &&
-        (reserved > 0 || hasLinkedRequests(id)) &&
-        (existing.blood_group !== group ||
-         existing.blood_component !== component)) {
-
-        $("formError").textContent = t("protected");
-
-        return;
-    }
-
-    const item = {
-
-        ...(existing || {}),
-
-        inventory_id: existing
-            ? existing.inventory_id
-            : Date.now(),
-
-        institution_id: bankId,
-
-        bank_en: "Demo Blood Bank 1",
-
-        bank_ar: "بنك الدم التجريبي 1",
-
-        location: "Gaza",
-
-        blood_group: group,
-
-        blood_component: component,
-
+    const body = {
         total_quantity: total,
-
-        reserved_quantity: reserved,
-
-        minimum_stock: minimum,
-
-        last_updated: new Date().toISOString()
+        minimum_stock: minimum
     };
 
-    const nextData = existing
+    if (!id) {
+        body.blood_group = $("bloodGroup").value;
+        body.blood_component = $("bloodComponent").value;
+    }
 
-        ? inventoryData.map(old =>
-            String(old.inventory_id) === id &&
-            Number(old.institution_id) === bankId
-                ? item
-                : old
-        )
+    const submit = $("inventoryForm").querySelector('button[type="submit"]');
 
-        : [...inventoryData, item];
-
-    if (!saveInventory(nextData)) return;
-
-    $("inventoryDialog").close();
-
-    showMessage(t("saved"));
-
-    renderAll();
-}
-
-function hasLinkedRequests(id) {
+    if (submit) submit.disabled = true;
 
     try {
 
-        const requests = JSON.parse(
-            sessionStorage.getItem("demoRequests") || "[]"
+        await BB_API.request(
+            id ? "/api/inventory/" + id : "/api/inventory",
+            {
+                method: id ? "PUT" : "POST",
+                body: body
+            }
         );
 
-        return requests.some(request =>
-            String(request.inventory_id) === String(id)
-        );
+        $("inventoryDialog").close();
+
+        const refreshed = await loadInventory();
+
+        if (refreshed) showMessage(t("saved"));
 
     } catch (error) {
 
-        return true;
+        $("formError").textContent = error.status === 409
+            ? t("protected")
+            : t("storageError");
+
+    } finally {
+
+        if (submit) submit.disabled = false;
     }
 }
 
-function deleteInventory(id) {
 
-    const item = bankInventory().find(item =>
-        String(item.inventory_id) === String(id)
-    );
 
-    if (!item) return;
+async function deleteInventory(id) {
 
-    if (
-        Number(item.reserved_quantity) > 0 ||
-        hasLinkedRequests(id)
-    ) {
-
-        showMessage(t("protected"), true);
-
-        return;
-    }
+    if (!inventoryReady) return;
 
     if (!window.confirm(t("confirmDelete"))) return;
 
-    const nextData = inventoryData.filter(item =>
-        !(
-            String(item.inventory_id) === String(id) &&
-            Number(item.institution_id) === bankId
-        )
-    );
+    try {
 
-    if (!saveInventory(nextData)) return;
+        await BB_API.request("/api/inventory/" + id, {
+            method: "DELETE"
+        });
 
-    showMessage(t("deleted"));
+        if (await loadInventory()) {
+            showMessage(t("deleted"));
+        }
 
-    renderAll();
+    } catch (error) {
+
+        showMessage(
+            error.status === 409
+                ? t("protected")
+                : t("storageError"),
+            true
+        );
+    }
 }
 
 function applyLanguage() {
@@ -618,10 +569,7 @@ function applyLanguage() {
     $("languageBtn").textContent =
         inventoryLanguage === "ar" ? "English" : "العربية";
 
-    $("bankName").textContent =
-        inventoryLanguage === "ar"
-            ? "بنك الدم التجريبي 1"
-            : "Demo Blood Bank 1";
+    $("bankName").textContent = inventoryUser?.institution_name || "-";
 
     $("searchInput").placeholder = t("placeholder");
 
@@ -709,5 +657,6 @@ document.addEventListener("DOMContentLoaded", () => {
     
 
 });
+
 
 

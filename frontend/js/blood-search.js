@@ -1,4 +1,6 @@
-﻿
+let liveSearchInventory = [];
+let searchReady = false;
+
 // =====================================
 // Blood Bank - Blood Search
 // =====================================
@@ -22,11 +24,11 @@ const searchTranslations = {
         myRequests: "طلباتي",
         notifications: "الإشعارات",
         backToLogin: "العودة لتسجيل الدخول",
-        hospital: "مستشفى تجريبي",
+        hospital: "المستشفى",
         hospitalStaff: "موظف المستشفى",
 
         subtitle: "ابحث عن وحدات الدم المتوفرة في بنوك الدم",
-        demo: "نسخة تجريبية - لم يتم الربط بالخادم بعد",
+        demo: "جاري تحميل بيانات الخادم...",
 
         filters: "خيارات البحث",
         bloodGroup: "فصيلة الدم",
@@ -80,11 +82,11 @@ const searchTranslations = {
         myRequests: "My Requests",
         notifications: "Notifications",
         backToLogin: "Back to Sign In",
-        hospital: "Demo Hospital",
+        hospital: "Hospital",
         hospitalStaff: "Hospital Staff",
 
         subtitle: "Search for available blood units in blood banks",
-        demo: "Demo version - Backend not connected yet",
+        demo: "Loading server data...",
 
         filters: "Search Filters",
         bloodGroup: "Blood Group",
@@ -136,7 +138,7 @@ const searchTranslations = {
 
 const componentKeys = {
     "Whole Blood": "wholeBlood",
-    "Red Blood Cells": "redCells",
+    "Red Cells": "redCells",
     "Plasma": "plasma",
     "Platelets": "platelets"
 };
@@ -251,6 +253,7 @@ function getSearchStockStatus(item) {
 // 9. Filter Blood Inventory
 
 function filterBloodInventory() {
+    if (!searchReady) return;
 
     const group =
         document.getElementById("bloodGroup").value;
@@ -261,7 +264,7 @@ function filterBloodInventory() {
     const location =
         document.getElementById("location").value;
 
-    const filteredInventory = getLiveInventory().filter(item => {
+    const filteredInventory = liveSearchInventory.filter(item => {
 
         const matchesGroup =
             !group || item.blood_group === group;
@@ -324,11 +327,6 @@ function renderBloodResults(items) {
 
         const status = getSearchStockStatus(item);
 
-        const bankName =
-            searchLanguage === "ar"
-                ? item.bank_ar
-                : item.bank_en;
-
         const card = document.createElement("article");
 
         card.className = "blood-result-card";
@@ -343,10 +341,10 @@ function renderBloodResults(items) {
 
                 <div class="result-bank-info">
 
-                    <h3>${bankName}</h3>
+                    <h3></h3>
 
                     <p>
-                        ${searchTranslate(locationKeys[item.location])}
+                        
                     </p>
 
                 </div>
@@ -400,7 +398,9 @@ function renderBloodResults(items) {
 
         `;
 
-        container.appendChild(card);
+        card.querySelector(".result-bank-info h3").textContent = item.institution_name;
+    card.querySelector(".result-bank-info p").textContent = searchTranslate(locationKeys[item.location] || item.location);
+    container.appendChild(card);
 
     });
 
@@ -411,7 +411,7 @@ function renderBloodResults(items) {
 
 function selectBloodInventory(inventoryId) {
 
-    const item = getLiveInventory().find(record =>
+    const item = liveSearchInventory.find(record =>
 
         record.inventory_id === inventoryId
 
@@ -421,14 +421,7 @@ function selectBloodInventory(inventoryId) {
         return;
     }
 
-    // Save selection temporarily for New Request Page
-
-    sessionStorage.setItem(
-        "selectedBloodInventory",
-        JSON.stringify(item)
-    );
-
-    // Temporary message until New Request Page is ready
+    // Pass only the inventory identifier to the request page.
 
     window.location.href = "new-request.html?inventory_id=" + inventoryId;
 
@@ -503,6 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
     applySearchLanguage();
 
     initializeSearchSidebar();
+    loadSearchInventory();
 
     // Search Button
 
@@ -571,3 +565,67 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+
+async function loadSearchInventory() {
+
+    if (!BB_AUTH.getToken()) {
+        window.location.replace("../index.html");
+        return;
+    }
+
+    const banner = document.querySelector(".search-demo-notice");
+
+    banner.removeAttribute("data-search-i18n");
+    banner.textContent = searchLanguage === "ar"
+        ? "جاري تحميل مخزون الدم..."
+        : "Loading blood inventory...";
+
+    try {
+
+        const user = await BB_AUTH.me();
+
+        if (user.role !== "hospital") {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return;
+        }
+
+        liveSearchInventory = await BB_API.request("/api/inventory");
+
+        searchTranslations.ar.hospital = user.institution_name;
+        searchTranslations.en.hospital = user.institution_name;
+
+        const select = document.getElementById("location");
+
+        select.options.length = 1;
+
+        const locations = [...new Set(
+            liveSearchInventory.map(item => item.location)
+        )].sort();
+
+        locations.forEach(location => {
+            select.add(new Option(location, location));
+        });
+
+        searchReady = true;
+
+        banner.hidden = true;
+        applySearchLanguage();
+
+    } catch (error) {
+
+        if (error.status === 401 || error.status === 403) {
+            BB_AUTH.logout();
+            window.location.replace("../index.html");
+            return;
+        }
+
+        searchReady = false;
+
+        banner.textContent = searchLanguage === "ar"
+            ? "تعذر تحميل المخزون من الخادم."
+            : "Unable to load inventory from server.";
+
+        console.error(error);
+    }
+}

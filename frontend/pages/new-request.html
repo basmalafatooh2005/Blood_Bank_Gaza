@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
@@ -14,8 +14,11 @@
     <link rel="stylesheet" href="../css/dashboard.css">
 
      <script src="../js/translations.js" defer></script>
-    <script src="../js/inventory-data.js" defer></script>
-    <script src="../js/new-request.js" defer></script>
+    
+    <script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/auth.js" defer></script>
+<script src="../js/new-request.js" defer></script>
 </head>
 
 <body class="dashboard-page new-request-page">
@@ -103,7 +106,7 @@
             <div class="institution-info">
 
                 <strong data-search-i18n="hospital">
-                    مستشفى تجريبي
+                    المستشفى
                 </strong>
 
                 <p data-search-i18n="hospitalStaff">
@@ -135,7 +138,7 @@
     </div>
 
     <div class="demo-banner" data-i18n="requestDemo">
-        نسخة تجريبية - لم يتم الربط بالخادم بعد
+        جاري تحميل بيانات الخادم...
     </div>
 
     <section class="dashboard-panel">
@@ -282,6 +285,7 @@
 </body>
 
 </html>
+
 
 
 

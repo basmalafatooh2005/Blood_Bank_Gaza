@@ -1,4 +1,4 @@
-﻿/* Blood Bank - Language Management */
+/* Blood Bank - Language Management */
 
 const translations = {
     ar: {
@@ -17,7 +17,7 @@ const translations = {
         switchLanguage: "English",
         showPassword: "إظهار كلمة المرور",
         hidePassword: "إخفاء كلمة المرور",
-        demoNotice: "نسخة تجريبية - لم يتم الربط بالخادم بعد"
+        demoNotice: "جاري تحميل بيانات الخادم..."
     },
 
     en: {
@@ -36,7 +36,7 @@ const translations = {
         switchLanguage: "العربية",
         showPassword: "Show password",
         hidePassword: "Hide password",
-        demoNotice: "Demo version - Backend not connected yet"
+        demoNotice: "Loading server data..."
     }
 };
 
@@ -96,7 +96,7 @@ Object.assign(translations.ar, {
     notifications: "الإشعارات",
     logout: "العودة لتسجيل الدخول",
 
-    demoHospital: "مستشفى تجريبي",
+    demoHospital: "المستشفى",
     hospitalStaff: "موظف المستشفى",
 
     hospitalDashboard: "لوحة تحكم المستشفى",
@@ -137,7 +137,7 @@ Object.assign(translations.en, {
     notifications: "Notifications",
     logout: "Back to Sign In",
 
-    demoHospital: "Demo Hospital",
+    demoHospital: "Hospital",
     hospitalStaff: "Hospital Staff",
 
     hospitalDashboard: "Hospital Dashboard",
